@@ -22,6 +22,7 @@
 html,
 body {
   min-height: 100%;
+  touch-action: pan-x pan-y;
 }
 
 body {
@@ -70,6 +71,8 @@ input,
 select,
 textarea {
   min-width: 0;
+  // iOS zooms when a user focuses a field with smaller text.
+  font-size: 16px;
 }
 
 button:disabled {
@@ -859,7 +862,6 @@ a.secondary-action {
   min-height: 42px;
   border-radius: 12px;
   padding-left: 11px;
-  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1791,8 +1793,6 @@ a.secondary-action {
   background: var(--surface-strong);
   color: var(--text);
   padding: 0 8px;
-  font: inherit;
-  font-size: 13px;
 }
 
 .setting-row strong {
@@ -4044,7 +4044,6 @@ body:has(.random-result-dialog[open]) {
   background: #fff;
   border: 1px solid #c7d4cd;
   border-radius: 10px;
-  font: inherit;
 }
 .dev-translation-form textarea {
   resize: vertical;

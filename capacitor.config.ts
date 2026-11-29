@@ -4,6 +4,11 @@ const config: CapacitorConfig = {
   appId: 'space.eatit.app',
   appName: 'Homie',
   webDir: 'dist/eat_it_ng/browser',
+  zoomEnabled: false,
+  ios: {
+    // iOS uses the web scanner and ships its web bundle with the native app.
+    includePlugins: [],
+  },
   plugins: {
     CapacitorUpdater: {
       autoUpdate: false,

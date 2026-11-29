@@ -1,0 +1,968 @@
+{
+  ".github/workflows/ci.yml": {
+    "mtime": 1795893505.5371792,
+    "seen": 1795948279.2842,
+    "ast_hash": "4f13f134236f271658b8bc74fbec5835",
+    "semantic_hash": ""
+  },
+  ".vscode/extensions.json": {
+    "mtime": 1795893505.5374353,
+    "seen": 1795948279.284202,
+    "ast_hash": "d3b118b41884c371c18cbd55e392eb07",
+    "semantic_hash": ""
+  },
+  ".vscode/launch.json": {
+    "mtime": 1795893505.537511,
+    "seen": 1795948279.284203,
+    "ast_hash": "c6799d2f7ae6f5d7a740d1023654bb8d",
+    "semantic_hash": ""
+  },
+  ".vscode/mcp.json": {
+    "mtime": 1779621674.7575521,
+    "seen": 1793184530.1649904,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  ".vscode/tasks.json": {
+    "mtime": 1795893505.5376434,
+    "seen": 1795948279.284204,
+    "ast_hash": "903821282d5c5b46a4673a263eeb9dee",
+    "semantic_hash": ""
+  },
+  "android/app/build.gradle": {
+    "mtime": 1795893505.5381453,
+    "seen": 1795948279.284204,
+    "ast_hash": "0e05c7cb134b5bb3c2f8a691149f4d3d",
+    "semantic_hash": ""
+  },
+  "android/app/capacitor.build.gradle": {
+    "mtime": 1795893505.5382164,
+    "seen": 1795948279.284205,
+    "ast_hash": "c406cd8f3e9d7e82b0fb226ac568a1a5",
+    "semantic_hash": ""
+  },
+  "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java": {
+    "mtime": 1795893505.5386167,
+    "seen": 1795948279.284205,
+    "ast_hash": "fbaf7cc870c663eb52dcf218531c439d",
+    "semantic_hash": "fbaf7cc870c663eb52dcf218531c439d"
+  },
+  "android/app/src/main/java/space/eatit/app/MainActivity.java": {
+    "mtime": 1795893505.5389628,
+    "seen": 1795948279.2842062,
+    "ast_hash": "0f1f45d8e8fce3b38ab289a525be4a21",
+    "semantic_hash": "0f1f45d8e8fce3b38ab289a525be4a21"
+  },
+  "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java": {
+    "mtime": 1795893505.5431724,
+    "seen": 1795948279.284207,
+    "ast_hash": "e91b4501c14da821682fa5c26a16d616",
+    "semantic_hash": "e91b4501c14da821682fa5c26a16d616"
+  },
+  "android/build.gradle": {
+    "mtime": 1795893505.5432339,
+    "seen": 1795948279.284207,
+    "ast_hash": "5c40b5d5280ab3cb1f812398c57733d4",
+    "semantic_hash": "5c40b5d5280ab3cb1f812398c57733d4"
+  },
+  "android/capacitor.settings.gradle": {
+    "mtime": 1795893505.5432951,
+    "seen": 1795948279.284208,
+    "ast_hash": "b0f5cd79815c866eb7ada98a1e87211e",
+    "semantic_hash": ""
+  },
+  "android/gradlew": {
+    "mtime": 1795893505.5437484,
+    "seen": 1795948279.284208,
+    "ast_hash": "f092910dfa8e47c5a37a452c3f6baf8a",
+    "semantic_hash": "f092910dfa8e47c5a37a452c3f6baf8a"
+  },
+  "android/settings.gradle": {
+    "mtime": 1795893505.5439286,
+    "seen": 1795948279.284209,
+    "ast_hash": "f6cd925b3f859e23c3d819fe2459e0e4",
+    "semantic_hash": "f6cd925b3f859e23c3d819fe2459e0e4"
+  },
+  "android/variables.gradle": {
+    "mtime": 1795893505.5439909,
+    "seen": 1795948279.284209,
+    "ast_hash": "d90e9537a9abc38686ebc5e93f9edc90",
+    "semantic_hash": ""
+  },
+  "angular.json": {
+    "mtime": 1795893505.5440543,
+    "seen": 1795948279.28421,
+    "ast_hash": "464d4e4321e8c128e7330bc9cb4f9742",
+    "semantic_hash": "464d4e4321e8c128e7330bc9cb4f9742"
+  },
+  "capacitor.config.ts": {
+    "mtime": 1795948179.8470478,
+    "seen": 1795948279.28421,
+    "ast_hash": "eb3e26b206008ef68d24b3cf886e631f",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1795948173.4602334,
+    "seen": 1795948279.284223,
+    "ast_hash": "b8675378054863df1bda67a6f3921544",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260607193000_initial_core/migration.sql": {
+    "mtime": 1780861538.2148476,
+    "seen": 1793184530.1650121,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260609190000_accounts_and_households/migration.sql": {
+    "mtime": 1781018762.4664078,
+    "seen": 1793184530.1650136,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260609203000_oauth_identities/migration.sql": {
+    "mtime": 1781019134.4395535,
+    "seen": 1793184530.1650147,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260615120000_item_categories_and_reminders/migration.sql": {
+    "mtime": 1781545505.5999794,
+    "seen": 1793184530.1650162,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260630172000_invitations_and_notifications/migration.sql": {
+    "mtime": 1782840185.6152422,
+    "seen": 1793184530.165018,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260711132000_support_and_feedback/migration.sql": {
+    "mtime": 1783779473.6044855,
+    "seen": 1793184530.1650198,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260728120000_nullable_fridge_expiry/migration.sql": {
+    "mtime": 1785184086.5876424,
+    "seen": 1793184530.165021,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260831190000_local_recipe_catalog/migration.sql": {
+    "mtime": 1788201037.2870183,
+    "seen": 1793184530.1650221,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260901100000_dish_scope_and_images/migration.sql": {
+    "mtime": 1788202912.697406,
+    "seen": 1793184530.1650236,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260901110000_recipe_external_source/migration.sql": {
+    "mtime": 1788203927.6121845,
+    "seen": 1793184530.1650248,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260908070000_auto_add_to_shopping/migration.sql": {
+    "mtime": 1788851013.1517777,
+    "seen": 1793184530.165026,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260909100000_push_subscriptions/migration.sql": {
+    "mtime": 1788940362.5649455,
+    "seen": 1793184530.1650274,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260909143000_translation_cache/migration.sql": {
+    "mtime": 1788950525.8490105,
+    "seen": 1793184530.1650286,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260920190000_household_subscriptions/migration.sql": {
+    "mtime": 1793182138.9649968,
+    "seen": 1793184530.1650295,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260920203000_meal_plan/migration.sql": {
+    "mtime": 1793182138.966612,
+    "seen": 1793184530.1650312,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260920210000_notification_preferences/migration.sql": {
+    "mtime": 1793182138.9676154,
+    "seen": 1793184530.1650321,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20260925100000_reset_test_subscriptions/migration.sql": {
+    "mtime": 1793182138.9676154,
+    "seen": 1793184530.1650336,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20261011153000_persistent_recipe_translations/migration.sql": {
+    "mtime": 1793182138.9676154,
+    "seen": 1793184530.1650348,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20261012090000_recipe_meal_types/migration.sql": {
+    "mtime": 1793182138.968615,
+    "seen": 1793184530.165036,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "proxy.conf.json": {
+    "mtime": 1795893505.5604644,
+    "seen": 1795948279.284224,
+    "ast_hash": "4ae0e0ae843b216ec92b16e8f235cb4a",
+    "semantic_hash": "4ae0e0ae843b216ec92b16e8f235cb4a"
+  },
+  "public/sw.js": {
+    "mtime": 1795893505.565943,
+    "seen": 1795948279.284224,
+    "ast_hash": "2523988ac3b15f9c939d526eafbee74f",
+    "semantic_hash": ""
+  },
+  "scripts/ota.mjs": {
+    "mtime": 1795893505.5660987,
+    "seen": 1795948279.284226,
+    "ast_hash": "c813782e84eba75e475485d86b80f2f7",
+    "semantic_hash": ""
+  },
+  "scripts/ota.test.mjs": {
+    "mtime": 1795893505.5661492,
+    "seen": 1795948279.284226,
+    "ast_hash": "d6d42c7cf3fe1cf547ab4a2c08a3ba7c",
+    "semantic_hash": ""
+  },
+  "scripts/serve-swipe-fixture.mjs": {
+    "mtime": 1795893505.566205,
+    "seen": 1795948279.2842271,
+    "ast_hash": "fb2093e2e30a848052a43d39e9a28309",
+    "semantic_hash": ""
+  },
+  "server/admin-access.mjs": {
+    "mtime": 1795893505.566278,
+    "seen": 1795948279.2842271,
+    "ast_hash": "f551b890fa65cf673f89be97511a9447",
+    "semantic_hash": ""
+  },
+  "server/android-command.mjs": {
+    "mtime": 1795893505.5663264,
+    "seen": 1795948279.284228,
+    "ast_hash": "dba751c82237d246a3f980ac93b3ced6",
+    "semantic_hash": ""
+  },
+  "server/app.mjs": {
+    "mtime": 1795893505.5665157,
+    "seen": 1795948279.284228,
+    "ast_hash": "0608edaf78fb1cb10f12a6bea2c1803b",
+    "semantic_hash": ""
+  },
+  "server/app.test.mjs": {
+    "mtime": 1795893505.566693,
+    "seen": 1795948279.284229,
+    "ast_hash": "efc502718ca068ac2c02458c0acebb73",
+    "semantic_hash": ""
+  },
+  "server/auth.mjs": {
+    "mtime": 1795893505.5667512,
+    "seen": 1795948279.284229,
+    "ast_hash": "d04d6ebbad2246525c9854ef5c801f13",
+    "semantic_hash": ""
+  },
+  "server/db.mjs": {
+    "mtime": 1795893505.5669248,
+    "seen": 1795948279.284231,
+    "ast_hash": "73a68292c03b461036a6e2926ab17a62",
+    "semantic_hash": ""
+  },
+  "server/index.mjs": {
+    "mtime": 1795893505.5669806,
+    "seen": 1795948279.284231,
+    "ast_hash": "5cdf373d2c482f8109a9d4ca31bc64cc",
+    "semantic_hash": "5cdf373d2c482f8109a9d4ca31bc64cc"
+  },
+  "server/oauth.mjs": {
+    "mtime": 1795893505.5671506,
+    "seen": 1795948279.2842329,
+    "ast_hash": "a072173246b4803605d37ac7ff102660",
+    "semantic_hash": ""
+  },
+  "server/prisma-command.mjs": {
+    "mtime": 1795893505.5672002,
+    "seen": 1795948279.284234,
+    "ast_hash": "0b437f6677cba2e74bf5bc52f8e8c628",
+    "semantic_hash": "0b437f6677cba2e74bf5bc52f8e8c628"
+  },
+  "server/recipe-types.mjs": {
+    "mtime": 1795893505.5672479,
+    "seen": 1795948279.284234,
+    "ast_hash": "95b5dc5c5d56f3bff683e4aaab56e9a0",
+    "semantic_hash": ""
+  },
+  "server/security.mjs": {
+    "mtime": 1795893505.5672994,
+    "seen": 1795948279.284235,
+    "ast_hash": "17a363ac57ee81b2f627eb311daf89f3",
+    "semantic_hash": ""
+  },
+  "server/seed.mjs": {
+    "mtime": 1795893505.5673492,
+    "seen": 1795948279.284235,
+    "ast_hash": "836b290dab59b835a1031c493d4d3ea8",
+    "semantic_hash": "836b290dab59b835a1031c493d4d3ea8"
+  },
+  "server/validation.mjs": {
+    "mtime": 1795893505.5674112,
+    "seen": 1795948279.284236,
+    "ast_hash": "91a40c59bc59de378f39df17d086b306",
+    "semantic_hash": ""
+  },
+  "src/app/app.config.ts": {
+    "mtime": 1795893505.5675168,
+    "seen": 1795948279.284236,
+    "ast_hash": "786403268ced40c18d70c21ef9591d89",
+    "semantic_hash": ""
+  },
+  "src/app/app.routes.ts": {
+    "mtime": 1795893505.5677414,
+    "seen": 1795948279.2842371,
+    "ast_hash": "9e82134f3e41732656270447c4c872fe",
+    "semantic_hash": ""
+  },
+  "src/app/app.spec.ts": {
+    "mtime": 1795893505.5678914,
+    "seen": 1795948279.2842371,
+    "ast_hash": "36f85b1122c694cca0ae75bd1f0fa256",
+    "semantic_hash": ""
+  },
+  "src/app/app.ts": {
+    "mtime": 1795893505.568067,
+    "seen": 1795948279.284238,
+    "ast_hash": "98f59d0fcd5b823f9df2b5dc9c20334d",
+    "semantic_hash": ""
+  },
+  "src/app/core/api.service.spec.ts": {
+    "mtime": 1795893505.5684388,
+    "seen": 1795948279.284239,
+    "ast_hash": "c6fe5e4d3e9fccdddf84135c0fec9a94",
+    "semantic_hash": ""
+  },
+  "src/app/core/api.service.ts": {
+    "mtime": 1795893505.5685112,
+    "seen": 1795948279.2842398,
+    "ast_hash": "bff2be4ef3f464272313188690d8567e",
+    "semantic_hash": ""
+  },
+  "src/app/core/live-update-manifest.spec.ts": {
+    "mtime": 1795893505.568772,
+    "seen": 1795948279.284242,
+    "ast_hash": "0dcb26df2397a6a81e5bac89548f4909",
+    "semantic_hash": ""
+  },
+  "src/app/core/live-update-manifest.ts": {
+    "mtime": 1795893505.56882,
+    "seen": 1795948279.2842429,
+    "ast_hash": "aa846af11781a85ff8ca8c8cef45ba29",
+    "semantic_hash": ""
+  },
+  "src/app/core/live-update.component.ts": {
+    "mtime": 1795893505.5688803,
+    "seen": 1795948279.2842429,
+    "ast_hash": "d8edb3943fcbc0e0d58714d0b3bb4e38",
+    "semantic_hash": ""
+  },
+  "src/app/core/live-update.service.spec.ts": {
+    "mtime": 1795893505.568942,
+    "seen": 1795948279.284244,
+    "ast_hash": "b1c53f61358934522d81e77e41e9589f",
+    "semantic_hash": ""
+  },
+  "src/app/core/live-update.service.ts": {
+    "mtime": 1795893505.5690088,
+    "seen": 1795948279.284244,
+    "ast_hash": "71ceec9311890edc72e441c81413f21f",
+    "semantic_hash": ""
+  },
+  "src/app/core/load-more.directive.ts": {
+    "mtime": 1795893505.5690553,
+    "seen": 1795948279.284244,
+    "ast_hash": "9e16bbc8990827c7d0a0f4b59434ebdf",
+    "semantic_hash": ""
+  },
+  "src/app/core/models.ts": {
+    "mtime": 1795893505.5691195,
+    "seen": 1795948279.284245,
+    "ast_hash": "6d9f7f310ea27642cf58301eb47989d9",
+    "semantic_hash": ""
+  },
+  "src/app/core/ota-trust.json": {
+    "mtime": 1795893505.569293,
+    "seen": 1795948279.284246,
+    "ast_hash": "663509c56971d75c037ee3001e47a91a",
+    "semantic_hash": ""
+  },
+  "src/app/core/recipe-meal-types.ts": {
+    "mtime": 1795893505.5693412,
+    "seen": 1795948279.284247,
+    "ast_hash": "eadae842f663be26be8b3dfbe3ae56d7",
+    "semantic_hash": ""
+  },
+  "src/app/core/recipe-picker.spec.ts": {
+    "mtime": 1795893505.569402,
+    "seen": 1795948279.284247,
+    "ast_hash": "7d94132bd5327af8d0c13acc3eb46331",
+    "semantic_hash": ""
+  },
+  "src/app/core/recipe-picker.ts": {
+    "mtime": 1795893505.5694497,
+    "seen": 1795948279.284248,
+    "ast_hash": "f04ea443336a72ea2dd92a25f5f8ee88",
+    "semantic_hash": ""
+  },
+  "src/main.ts": {
+    "mtime": 1795893505.5696354,
+    "seen": 1795948279.284249,
+    "ast_hash": "4616518f2bc53ab6a162c55012a6f375",
+    "semantic_hash": ""
+  },
+  "tsconfig.app.json": {
+    "mtime": 1795893505.569811,
+    "seen": 1795948279.284249,
+    "ast_hash": "67a3f20f3c9369570c8dc70e3d5bb7ce",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1795893505.5698698,
+    "seen": 1795948279.28425,
+    "ast_hash": "7202f6f29f6b9ce4dee78d02f97b6a8e",
+    "semantic_hash": ""
+  },
+  "tsconfig.spec.json": {
+    "mtime": 1795893505.5699184,
+    "seen": 1795948279.28425,
+    "ast_hash": "b403fa777d4cf3e4a3caccbc944de7bb",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1795948277.2474637,
+    "seen": 1795948279.284251,
+    "ast_hash": "de313fd9e858ce6d3a56d759f39c47d3",
+    "semantic_hash": ""
+  },
+  "docs/DOMAIN_MIGRATION.md": {
+    "mtime": 1795893505.544518,
+    "seen": 1795948279.284252,
+    "ast_hash": "ee7142916e663adfe0f852f5eacdd8ef",
+    "semantic_hash": ""
+  },
+  "docs/LIVE_UPDATES.md": {
+    "mtime": 1795893505.544609,
+    "seen": 1795948279.284253,
+    "ast_hash": "d45d1c0747c0f247fb4b625ec379a926",
+    "semantic_hash": ""
+  },
+  "docs/PLAY_RELEASE.md": {
+    "mtime": 1795893505.5447726,
+    "seen": 1795948279.2842538,
+    "ast_hash": "b3766e652ce5f40cb65db959dd1d3be1",
+    "semantic_hash": ""
+  },
+  "docs/ROADMAP.md": {
+    "mtime": 1795893505.544902,
+    "seen": 1795948279.284255,
+    "ast_hash": "1f08feb8da7457bb8e6ae5af7257f171",
+    "semantic_hash": ""
+  },
+  "docs/SERVER_MIGRATION.md": {
+    "mtime": 1795893505.5449843,
+    "seen": 1795948279.284255,
+    "ast_hash": "cb8d05e6c15a0bbff8b6a0381ea8e6e1",
+    "semantic_hash": ""
+  },
+  "docs/swipe-regression.md": {
+    "mtime": 1795893505.5450566,
+    "seen": 1795948279.284255,
+    "ast_hash": "18ce36b35aa1f55e7895ec763dbb37ed",
+    "semantic_hash": "18ce36b35aa1f55e7895ec763dbb37ed"
+  },
+  "public/delete-account.html": {
+    "mtime": 1795893505.5606918,
+    "seen": 1795948279.28426,
+    "ast_hash": "1528d05112ff3f98383edd6e4ea4db22",
+    "semantic_hash": ""
+  },
+  "public/privacy.html": {
+    "mtime": 1795893505.5658882,
+    "seen": 1795948279.2842612,
+    "ast_hash": "98f6ce1952d6ae99107b0843980f296a",
+    "semantic_hash": ""
+  },
+  "src/app/app.html": {
+    "mtime": 1795893505.5676854,
+    "seen": 1795948279.2842612,
+    "ast_hash": "1c0853fdb285e07351965152ba5ad613",
+    "semantic_hash": ""
+  },
+  "src/index.html": {
+    "mtime": 1795893505.569588,
+    "seen": 1795948279.284262,
+    "ast_hash": "8544129272b47b9322a72e2cd6d59c96",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/drawable-land-hdpi/splash.png": {
+    "mtime": 1795893505.5391586,
+    "seen": 1795948279.284263,
+    "ast_hash": "f7a80786dd355bd39014e58027aa6e19",
+    "semantic_hash": "f7a80786dd355bd39014e58027aa6e19"
+  },
+  "android/app/src/main/res/drawable-land-mdpi/splash.png": {
+    "mtime": 1795893505.5392778,
+    "seen": 1795948279.284263,
+    "ast_hash": "acc976d4a36479233371a53021525c0c",
+    "semantic_hash": "acc976d4a36479233371a53021525c0c"
+  },
+  "android/app/src/main/res/drawable-land-xhdpi/splash.png": {
+    "mtime": 1795893505.5394273,
+    "seen": 1795948279.2842638,
+    "ast_hash": "b8c72969bc1f78aab71a76035360d4af",
+    "semantic_hash": "b8c72969bc1f78aab71a76035360d4af"
+  },
+  "android/app/src/main/res/drawable-land-xxhdpi/splash.png": {
+    "mtime": 1795893505.5395718,
+    "seen": 1795948279.2842638,
+    "ast_hash": "f87e988387b07d843905f38b084929fb",
+    "semantic_hash": "f87e988387b07d843905f38b084929fb"
+  },
+  "android/app/src/main/res/drawable-land-xxxhdpi/splash.png": {
+    "mtime": 1795893505.539717,
+    "seen": 1795948279.284265,
+    "ast_hash": "055a69553b16b0bf5f72094a2e459fc7",
+    "semantic_hash": "055a69553b16b0bf5f72094a2e459fc7"
+  },
+  "android/app/src/main/res/drawable-port-hdpi/splash.png": {
+    "mtime": 1795893505.5398793,
+    "seen": 1795948279.284265,
+    "ast_hash": "5eb10d16c81338abe8bbc033d49638a8",
+    "semantic_hash": "5eb10d16c81338abe8bbc033d49638a8"
+  },
+  "android/app/src/main/res/drawable-port-mdpi/splash.png": {
+    "mtime": 1795893505.5399976,
+    "seen": 1795948279.284266,
+    "ast_hash": "d855a76a5070c8e6fcfd83a27549bdce",
+    "semantic_hash": "d855a76a5070c8e6fcfd83a27549bdce"
+  },
+  "android/app/src/main/res/drawable-port-xhdpi/splash.png": {
+    "mtime": 1795893505.5401585,
+    "seen": 1795948279.284266,
+    "ast_hash": "df100b2a36bdb98b711cca58941728de",
+    "semantic_hash": "df100b2a36bdb98b711cca58941728de"
+  },
+  "android/app/src/main/res/drawable-port-xxhdpi/splash.png": {
+    "mtime": 1795893505.5402915,
+    "seen": 1795948279.284267,
+    "ast_hash": "2c1b668364e815256f67b71dcdfa4d6e",
+    "semantic_hash": "2c1b668364e815256f67b71dcdfa4d6e"
+  },
+  "android/app/src/main/res/drawable-port-xxxhdpi/splash.png": {
+    "mtime": 1795893505.5404267,
+    "seen": 1795948279.284267,
+    "ast_hash": "b5b1b22b59abe686c1df0d74a423d034",
+    "semantic_hash": "b5b1b22b59abe686c1df0d74a423d034"
+  },
+  "android/app/src/main/res/drawable/splash.png": {
+    "mtime": 1795893505.540568,
+    "seen": 1795948279.2842681,
+    "ast_hash": "acc976d4a36479233371a53021525c0c",
+    "semantic_hash": "acc976d4a36479233371a53021525c0c"
+  },
+  "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1795893505.5409822,
+    "seen": 1795948279.2842681,
+    "ast_hash": "99b9266b2298695a702f6e4b4c10285e",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png": {
+    "mtime": 1795893505.541102,
+    "seen": 1795948279.284269,
+    "ast_hash": "4baa3a73c688d46ee6fad228bfee4b79",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
+    "mtime": 1795893505.5411818,
+    "seen": 1795948279.284269,
+    "ast_hash": "f1df0e974c7dc4947cbce14281f709b1",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1795893505.541347,
+    "seen": 1795948279.28427,
+    "ast_hash": "e051f55a12f01909ea4a5f14903250f5",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png": {
+    "mtime": 1795893505.5414553,
+    "seen": 1795948279.28427,
+    "ast_hash": "973484eb15ad538d34d44464110a8cc0",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
+    "mtime": 1795893505.5415263,
+    "seen": 1795948279.284271,
+    "ast_hash": "3419871400e4ecc9c444794c89b037f1",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1795893505.5416517,
+    "seen": 1795948279.284271,
+    "ast_hash": "eed850dbcd26977223398d109888fce1",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png": {
+    "mtime": 1795893505.5417655,
+    "seen": 1795948279.2842722,
+    "ast_hash": "9dbacfcd20001a01442665bdcd2df4c9",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
+    "mtime": 1795893505.5418494,
+    "seen": 1795948279.2842722,
+    "ast_hash": "026e7b371e0fbe6533fb01e66bbf27fd",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1795893505.5419676,
+    "seen": 1795948279.284273,
+    "ast_hash": "3feeee86ded0eec1c77c873fca4655fc",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1795893505.542123,
+    "seen": 1795948279.284273,
+    "ast_hash": "40d0abdd2471df9b840254ae942e93a3",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
+    "mtime": 1795893505.5421917,
+    "seen": 1795948279.2842739,
+    "ast_hash": "e2b3f671a0663c48c3649577dcfa67a5",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1795893505.542305,
+    "seen": 1795948279.2842739,
+    "ast_hash": "618a1779a25d23eefb06a25e39b414fa",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1795893505.542516,
+    "seen": 1795948279.284275,
+    "ast_hash": "8a72aacd0ddd0b637ae5e37e4893ecf7",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
+    "mtime": 1795893505.542595,
+    "seen": 1795948279.284275,
+    "ast_hash": "f7d5b4d6718952d893ecca9d3ef436ab",
+    "semantic_hash": ""
+  },
+  "public/play-assets/homie-apple-touch-icon.png": {
+    "mtime": 1795893505.5610828,
+    "seen": 1795948279.284278,
+    "ast_hash": "9834c600e7adf6fde7c1af6be216cde3",
+    "semantic_hash": "9834c600e7adf6fde7c1af6be216cde3"
+  },
+  "public/play-assets/homie-icon-192.png": {
+    "mtime": 1795893505.5612206,
+    "seen": 1795948279.284279,
+    "ast_hash": "05c1485c7be57da0acbf9ebff9bebd87",
+    "semantic_hash": "05c1485c7be57da0acbf9ebff9bebd87"
+  },
+  "public/play-assets/homie-logo-transparent.png": {
+    "mtime": 1795893505.5617518,
+    "seen": 1795948279.284279,
+    "ast_hash": "b5779aae470d011492a1d0aed3241574",
+    "semantic_hash": "b5779aae470d011492a1d0aed3241574"
+  },
+  "public/play-assets/homie-play-feature-1024x500.png": {
+    "mtime": 1795893505.5635061,
+    "seen": 1795948279.28428,
+    "ast_hash": "c05e600a870ddb954ab8b14bf7dddb57",
+    "semantic_hash": "c05e600a870ddb954ab8b14bf7dddb57"
+  },
+  "public/play-assets/homie-play-icon-512-v2.png": {
+    "mtime": 1795893505.5641596,
+    "seen": 1795948279.28428,
+    "ast_hash": "8d8ead96bf60f7c7528f5159aa15106a",
+    "semantic_hash": "8d8ead96bf60f7c7528f5159aa15106a"
+  },
+  "public/play-assets/homie-play-icon-512.png": {
+    "mtime": 1795893505.565203,
+    "seen": 1795948279.284281,
+    "ast_hash": "a3c101342963a3fe0a390493f4f1f975",
+    "semantic_hash": "a3c101342963a3fe0a390493f4f1f975"
+  },
+  "public/play-assets/homie-products-1080x1920.png": {
+    "mtime": 1795893505.5655274,
+    "seen": 1795948279.284281,
+    "ast_hash": "20e32de11bd5aa17f4a5ac506870e848",
+    "semantic_hash": "20e32de11bd5aa17f4a5ac506870e848"
+  },
+  "public/play-assets/homie-shopping-1080x1920.png": {
+    "mtime": 1795893505.5658154,
+    "seen": 1795948279.2842822,
+    "ast_hash": "04f832c6a41f6c00feac3f506db525c1",
+    "semantic_hash": "04f832c6a41f6c00feac3f506db525c1"
+  },
+  ".codex/hooks.json": {
+    "mtime": 1795893505.535591,
+    "seen": 1795948279.284197,
+    "ast_hash": "005ac71c84af2cae38e255e2b9de2411",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1795893505.537736,
+    "seen": 1795948279.284251,
+    "ast_hash": "2592da7cc56357638a64fbe3e99a9c0a",
+    "semantic_hash": ""
+  },
+  "public/apple-touch-icon.png": {
+    "mtime": 1795893505.560628,
+    "seen": 1795948279.284277,
+    "ast_hash": "9834c600e7adf6fde7c1af6be216cde3",
+    "semantic_hash": ""
+  },
+  "public/favicon-16x16.png": {
+    "mtime": 1795893505.5607393,
+    "seen": 1795948279.284277,
+    "ast_hash": "01113db89ea8d065553310be785cd249",
+    "semantic_hash": ""
+  },
+  "public/favicon-32x32.png": {
+    "mtime": 1795893505.5607953,
+    "seen": 1795948279.284278,
+    "ast_hash": "0baa4b0a29bf7da2f8ae88abaa0f644b",
+    "semantic_hash": ""
+  },
+  "server/native-oauth.mjs": {
+    "mtime": 1795893505.5670426,
+    "seen": 1795948279.284232,
+    "ast_hash": "c3987906648ab2abae8ea414c3554c34",
+    "semantic_hash": ""
+  },
+  "server/native-oauth.test.mjs": {
+    "mtime": 1795893505.5670898,
+    "seen": 1795948279.2842329,
+    "ast_hash": "1ee4b82085999a9eac07bcfe3dd4c8a2",
+    "semantic_hash": ""
+  },
+  "src/app/core/native-oauth.service.spec.ts": {
+    "mtime": 1795893505.569179,
+    "seen": 1795948279.284245,
+    "ast_hash": "3bacc3d8b51e2bb9b684fd8567426dd9",
+    "semantic_hash": ""
+  },
+  "src/app/core/native-oauth.service.ts": {
+    "mtime": 1795893505.5692387,
+    "seen": 1795948279.284246,
+    "ast_hash": "026b04e8572c3c1f18c9ab3f5d90f056",
+    "semantic_hash": ""
+  },
+  "docs/NATIVE_OAUTH.md": {
+    "mtime": 1795893505.5446892,
+    "seen": 1795948279.284253,
+    "ast_hash": "7d29b8d80de4ea12a8a98c9e23717223",
+    "semantic_hash": ""
+  },
+  "src/app/ui/icon.component.ts": {
+    "mtime": 1795893505.5695314,
+    "seen": 1795948279.284248,
+    "ast_hash": "f5336c44e8da693a8319886bb47827fd",
+    "semantic_hash": ""
+  },
+  "server/barcodes.mjs": {
+    "mtime": 1795893505.5668128,
+    "seen": 1795948279.28423,
+    "ast_hash": "6eead41780d6fff63f26bca38052ea6c",
+    "semantic_hash": ""
+  },
+  "server/barcodes.test.mjs": {
+    "mtime": 1795893505.5668733,
+    "seen": 1795948279.28423,
+    "ast_hash": "e8159687c41a28b9075c72d59540a0ae",
+    "semantic_hash": ""
+  },
+  "src/app/barcode-add/barcode-add.component.spec.ts": {
+    "mtime": 1795893505.5682807,
+    "seen": 1795948279.284238,
+    "ast_hash": "8df4a323b863440270667e3c51545206",
+    "semantic_hash": ""
+  },
+  "src/app/barcode-add/barcode-add.component.ts": {
+    "mtime": 1795893505.568362,
+    "seen": 1795948279.284239,
+    "ast_hash": "f4d7d8ef05072510cae7fad2b06a3263",
+    "semantic_hash": ""
+  },
+  "src/app/core/barcode-scanner.service.spec.ts": {
+    "mtime": 1795893505.5685673,
+    "seen": 1795948279.2842398,
+    "ast_hash": "4c764408546184cd28a77a699a150585",
+    "semantic_hash": ""
+  },
+  "src/app/core/barcode-scanner.service.ts": {
+    "mtime": 1795893505.5686295,
+    "seen": 1795948279.284241,
+    "ast_hash": "98f68b2b6ada791a75a3fc47327267db",
+    "semantic_hash": ""
+  },
+  "src/app/core/barcode.spec.ts": {
+    "mtime": 1795893505.5686765,
+    "seen": 1795948279.284241,
+    "ast_hash": "a22e498093757171c3d1fe87908d8f54",
+    "semantic_hash": ""
+  },
+  "src/app/core/barcode.ts": {
+    "mtime": 1795893505.5687222,
+    "seen": 1795948279.284242,
+    "ast_hash": "374a65b58a7d60aec6b4e5e10c86dd23",
+    "semantic_hash": ""
+  },
+  "docs/BARCODES.md": {
+    "mtime": 1795893505.5444393,
+    "seen": 1795948279.284252,
+    "ast_hash": "faa645089b6516ba1e41627a91f76f8f",
+    "semantic_hash": ""
+  },
+  "docs/RELEASE_NOTES_2.0.4.txt": {
+    "mtime": 1795893505.5448344,
+    "seen": 1795948279.2842538,
+    "ast_hash": "cde53c7a6fe26c3114885fa49461c73a",
+    "semantic_hash": ""
+  },
+  "src/app/barcode-add/barcode-add.component.html": {
+    "mtime": 1795893505.5681682,
+    "seen": 1795948279.284262,
+    "ast_hash": "2758effc2afe49ed18220825c8edb09b",
+    "semantic_hash": ""
+  },
+  "scripts/check-android-native-pages.py": {
+    "mtime": 1795893505.5660274,
+    "seen": 1795948279.284225,
+    "ast_hash": "7ae2cd31a377e04b5926314bc3e3bbf9",
+    "semantic_hash": ""
+  },
+  "ios/App/App/AppDelegate.swift": {
+    "mtime": 1788213756.0,
+    "seen": 1795948279.284211,
+    "ast_hash": "b2865a48d0e54c1613fa58272418bf98",
+    "semantic_hash": ""
+  },
+  "ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "mtime": 1788213756.0,
+    "seen": 1795948279.284218,
+    "ast_hash": "7453c3002126811a57c38b2740f990cf",
+    "semantic_hash": ""
+  },
+  "ios/App/App/Assets.xcassets/Contents.json": {
+    "mtime": 1788213756.0,
+    "seen": 1795948279.2842188,
+    "ast_hash": "31cc68f34934a99c0b0c1bebde56309c",
+    "semantic_hash": ""
+  },
+  "ios/App/App/Assets.xcassets/Splash.imageset/Contents.json": {
+    "mtime": 1795948240.307622,
+    "seen": 1795948279.2842188,
+    "ast_hash": "e3ff9dd23710a018794e48e25f140ade",
+    "semantic_hash": ""
+  },
+  "ios/App/CapApp-SPM/Package.swift": {
+    "mtime": 1795948198.4868498,
+    "seen": 1795948279.28422,
+    "ast_hash": "a4d20c92eb6aaf385f85310561e76596",
+    "semantic_hash": ""
+  },
+  "ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift": {
+    "mtime": 1788213756.0,
+    "seen": 1795948279.28422,
+    "ast_hash": "0d92cb44a62bc3f2d73464a2e4f9a890",
+    "semantic_hash": ""
+  },
+  "founder/board.md": {
+    "mtime": 1795893505.5451727,
+    "seen": 1795948279.284256,
+    "ast_hash": "ae4794cb3bed49356802d15e8bfaf9d8",
+    "semantic_hash": ""
+  },
+  "founder/board/brief.md": {
+    "mtime": 1795893505.5452933,
+    "seen": 1795948279.284257,
+    "ast_hash": "795f7668f14ef4a58c18d8922c0815fb",
+    "semantic_hash": ""
+  },
+  "founder/board/monopoly.md": {
+    "mtime": 1795893505.5454168,
+    "seen": 1795948279.284257,
+    "ast_hash": "d04531e87a8ec16b342ca3c2b1d59d72",
+    "semantic_hash": ""
+  },
+  "founder/board/offers.md": {
+    "mtime": 1795893505.5455139,
+    "seen": 1795948279.2842581,
+    "ast_hash": "ab80d4fa4321a1a8bdcd91d5442ea2c9",
+    "semantic_hash": ""
+  },
+  "founder/board/product.md": {
+    "mtime": 1795893505.5456104,
+    "seen": 1795948279.2842581,
+    "ast_hash": "0d1338dac5e438a58a73a44b16a39733",
+    "semantic_hash": ""
+  },
+  "founder/idea.md": {
+    "mtime": 1795893505.5456877,
+    "seen": 1795948279.284259,
+    "ast_hash": "cddba66faa6107e9067ee2278fc159ff",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261116_065941_02c5a1b6_\u0438\u0437\u0443\u0447\u0438_\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0435_\u0438_\u0441\u043a\u0430\u0436\u0438_\u043a\u0430\u043a\u0438\u0435_\u043c\u043e\u0449\u043d\u043e\u0441\u0442\u0438_\u0441\u0435\u0440\u0432\u0435\u0440\u0430_\u043d\u0443.md": {
+    "mtime": 1795893505.5574799,
+    "seen": 1795948279.284259,
+    "ast_hash": "eb2fbb2613ede8f52c5e1c70f9dd482e",
+    "semantic_hash": ""
+  },
+  "ios/App/CapApp-SPM/README.md": {
+    "mtime": 1788213756.0,
+    "seen": 1795948279.28426,
+    "ast_hash": "9cfb163b70d2e73140eab9557c445dfa",
+    "semantic_hash": ""
+  },
+  "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png": {
+    "mtime": 1795948262.1148255,
+    "seen": 1795948279.284276,
+    "ast_hash": "35d4c8f0eb819ab7b9bd71824eecbf22",
+    "semantic_hash": ""
+  },
+  "ios/App/App/Assets.xcassets/Splash.imageset/homie-splash.png": {
+    "mtime": 1795948262.1301584,
+    "seen": 1795948279.284276,
+    "ast_hash": "06027608398ed871e799451945415055",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1795948173.264987,
+    "seen": 1795948279.2842822,
+    "ast_hash": "a45bd14a1db2d3f3f6da75771c517ee2",
+    "semantic_hash": ""
+  }
+}

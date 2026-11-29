@@ -318,3 +318,22 @@ successful CI run.
 
 For an existing deployment, follow [the domain migration guide](docs/DOMAIN_MIGRATION.md)
 to connect `homie-web.app` and keep older Android clients working.
+
+## iOS app
+
+The Xcode project in `ios/App` packages the same Angular build with Capacitor
+and uses `https://homie-web.app/api`. Native dependencies use Swift Package Manager.
+On macOS with Xcode and Node.js 22.12 or later in the Node.js 22 line, run:
+
+```bash
+npm ci
+npm run ios:sync
+npm run ios:open
+```
+
+In Xcode, select the **App** scheme, choose an iPhone simulator, and press **Run**.
+Run `npm run ios:sync` again after changing Angular code. To run on a physical iPhone,
+select your Apple team in **Signing & Capabilities** and choose the connected device.
+
+iOS uses the web barcode scanner with camera permission. Push notifications and
+Android's over-the-air update mechanism are unavailable in this build.

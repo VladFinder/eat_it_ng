@@ -20,7 +20,9 @@
     "ota:init": "node scripts/ota.mjs init",
     "ota:publish": "node scripts/ota.mjs publish",
     "test:ota": "node --test scripts/ota.test.mjs",
-    "ota:runtime": "node scripts/ota.mjs runtime"
+    "ota:runtime": "node scripts/ota.mjs runtime",
+    "ios:sync": "npm run build -- --configuration production && cap sync ios",
+    "ios:open": "cap open ios"
   },
   "private": true,
   "packageManager": "npm@10.8.2",
@@ -45,6 +47,7 @@
     "@capacitor-mlkit/barcode-scanning": "7.5.0",
     "@capacitor/android": "^7.6.0",
     "@capacitor/core": "^7.6.0",
+    "@capacitor/ios": "^7.6.9",
     "@capgo/capacitor-updater": "7.51.23",
     "@ngrx/effects": "^21.1.0",
     "@ngrx/entity": "^21.1.0",
