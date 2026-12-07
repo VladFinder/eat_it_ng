@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "android/app/build.gradle": {
-    "mtime": 1795893505.5381453,
-    "seen": 1795948279.284204,
-    "ast_hash": "0e05c7cb134b5bb3c2f8a691149f4d3d",
+    "mtime": 1796651986.6970258,
+    "seen": 1796651988.6596448,
+    "ast_hash": "458e786f9f58e56a57ce520e09fe3745",
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "src/app/core/ota-trust.json": {
-    "mtime": 1796110374.726005,
-    "seen": 1796110376.708915,
-    "ast_hash": "92cbd9488f69fde4697b1bbbb39d70ff",
+    "mtime": 1796651987.0978723,
+    "seen": 1796651988.660442,
+    "ast_hash": "350bc8ec2dd311605ecdaeb9519953aa",
     "semantic_hash": ""
   },
   "src/app/core/recipe-meal-types.ts": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "docs/PLAY_RELEASE.md": {
-    "mtime": 1795893505.5447726,
-    "seen": 1795948279.2842538,
-    "ast_hash": "b3766e652ce5f40cb65db959dd1d3be1",
+    "mtime": 1796651986.6977065,
+    "seen": 1796651988.6606011,
+    "ast_hash": "6d0273367817a41c9899cc4e66fe36e3",
     "semantic_hash": ""
   },
   "docs/ROADMAP.md": {

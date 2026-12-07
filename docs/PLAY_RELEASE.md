@@ -3,13 +3,18 @@
 ## What is in the repository
 
 - Application ID: `space.eatit.app`.
-- Current release: version code `6`, version name `2.0.4` (OTA runtime `2.0.4`).
+- Current release: version code `7`, version name `2.0.5` (OTA runtime `2.0.5`).
 - Minimum supported Android version: Android 7.0 (API 24), required for Google Play automatic protection.
 - Release command: `npm run android:aab`.
 - The generated bundle is `android/app/build/outputs/bundle/release/app-release.aab`.
 - A signing keystore is never committed. Store it securely: the same key is required for every future update.
 - Local Android builds require JDK 21 and Android SDK 36 (Android Gradle Plugin 8.10.1). A Java 8 JRE is not sufficient.
 - The AAB command fails if release signing is absent or incomplete; it will not create an uploadable-looking unsigned bundle.
+
+## Changes in 2.0.5
+
+- Add password visibility and registration confirmation, simplify onboarding, and prevent input zoom.
+- Replace the unavailable OTA signing key for the new runtime. Existing installs must upgrade through Google Play before they can receive OTA updates signed with the new key.
 
 ## Changes in 2.0.4
 
