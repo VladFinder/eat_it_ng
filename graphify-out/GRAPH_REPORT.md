@@ -1,17 +1,17 @@
-# Graph Report - eat_it_ng  (2026-11-29)
+# Graph Report - eat_it_ng  (2026-12-07)
 
 ## Corpus Check
-- 116 files · ~76,196 words
+- 116 files · ~76,369 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 39 file(s) not represented in the graph (top: .xml 8, (none) 7, .scss 3)
 
 ## Summary
-- 1068 nodes · 2000 edges · 115 communities (46 shown, 69 thin omitted)
+- 1069 nodes · 2004 edges · 114 communities (45 shown, 69 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b134a8bd`
+- Built from commit: `1e76e467`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,13 +31,13 @@
 - Recipe Catalog Integration
 - live-update.service.ts
 - OAuth Authentication
+- Recipe Picker Session
 - Recipe Catalog State
 - ref_node_fs
 - check-android-native-pages.py
 - Android Instrumentation Tests
-- native-oauth.service.ts
+- ShoppingItem
 - Repository Guidelines
-- .runMutation
 - .acceptAuthentication
 - createAndSendNotification
 - db.mjs
@@ -49,7 +49,7 @@
 - Homie: материалы для founder-board
 - barcode-scanner.service.ts
 - app.test.mjs
-- native-oauth.mjs
+- ota.test.mjs
 - ota.mjs
 - CI Cache Configuration
 - serve-swipe-fixture.mjs
@@ -61,6 +61,7 @@
 - CI Branch Triggers
 - Вход через Google в установленном Android-приложении
 - barcodes.mjs
+- NotificationPreferences
 - Android Splash Composition
 - SceneDelegate
 - Android Main Activity
@@ -104,10 +105,9 @@
 - Shopping List Screenshot
 - Web Application Shell
 - Добавление товаров по штрихкоду
-- index.mjs
+- DevUser
 - AppNotification
 - Q: Изучи приложение и скажи какие мощности сервера нужны для его запуска
-- ref_node_fs
 - @capacitor/cli
 - Package.swift
 - README.md
@@ -117,7 +117,7 @@
 - @zxing/browser
 
 ## God Nodes (most connected - your core abstractions)
-1. `App` - 194 edges
+1. `App` - 195 edges
 2. `ApiService` - 76 edges
 3. `createApiServer()` - 70 edges
 4. `scripts` - 22 edges
@@ -148,7 +148,7 @@
 - **Совместная работа участников дома** — src_app_app_household_group, src_app_app_notification_center, src_app_app_inventory_management, src_app_app_shopping_list, src_app_app_recipe_catalog [INFERRED 0.85]
 - **Основной цикл управления домашним питанием** — src_app_app_inventory_management, src_app_app_shopping_list, src_app_app_recipe_catalog, src_app_app_recipe_detail, src_app_app_meal_planner [INFERRED 0.95]
 
-## Communities (115 total, 69 thin omitted)
+## Communities (114 total, 69 thin omitted)
 
 ### Community 0 - "API Validation Layer"
 Cohesion: 0.05
@@ -171,8 +171,8 @@ Cohesion: 0.10
 Nodes (20): dependencies, @angular/cdk@^21.2.14, @angular/common@^21.2.25, @angular/compiler@^21.2.25, @angular/core@^21.2.25, @angular/forms@^21.2.25, @capacitor/android@^7.6.0, @capacitor/core@^7.6.0 (+12 more)
 
 ### Community 6 - "Recipe Domain Types"
-Cohesion: 0.05
-Nodes (34): vitest, AuthMode, DevSection, DishIdea, FridgeSort, FridgeStatusFilter, ONBOARDING_STEPS, OnboardingStep (+26 more)
+Cohesion: 0.06
+Nodes (32): AuthMode, DevSection, DishIdea, FridgeSort, FridgeStatusFilter, ONBOARDING_STEPS, OnboardingStep, ProfileSection (+24 more)
 
 ### Community 7 - "package.json"
 Cohesion: 0.13
@@ -199,32 +199,28 @@ Cohesion: 0.22
 Nodes (17): catalogPageKey(), fetchCatalogPage(), fetchPopularRecipeSuggestions(), fetchRecipeInformationBulk(), fetchRecipeSuggestions(), loadCatalogPage(), plainText(), recipeSteps() (+9 more)
 
 ### Community 15 - "live-update.service.ts"
-Cohesion: 0.11
-Nodes (14): @capgo/capacitor-updater@7.51.23, @capgo/capacitor-updater, manifest, pair, subtle, trust, UpdateManifest, verifyUpdateManifest() (+6 more)
+Cohesion: 0.09
+Nodes (15): @capgo/capacitor-updater@7.51.23, @capgo/capacitor-updater, LiveUpdateComponent, manifest, pair, subtle, trust, UpdateManifest (+7 more)
 
 ### Community 16 - "OAuth Authentication"
 Cohesion: 0.21
 Nodes (14): appleAuthorization(), appleClientSecret(), appleKeys, baseUrl(), challenge(), clearOauthCookie(), cookieValue(), exchangeAppleCode() (+6 more)
 
 ### Community 19 - "ref_node_fs"
-Cohesion: 0.25
-Nodes (5): result, databasePath, prismaCli, projectRoot, result
-
-### Community 22 - "native-oauth.service.ts"
-Cohesion: 0.22
-Nodes (8): @capacitor/core, AuthResponse, ActiveSignIn, encode(), NATIVE_OAUTH_CRYPTO, NATIVE_OAUTH_NAVIGATE, PendingSignIn, response
+Cohesion: 0.16
+Nodes (7): email, envPath, result, databasePath, prismaCli, projectRoot, result
 
 ### Community 23 - "Repository Guidelines"
 Cohesion: 0.22
 Nodes (8): Build, Test, and Development Commands, Coding Style & Naming Conventions, Commit & Pull Request Guidelines, graphify, Project Structure & Module Organization, Repository Guidelines, Security & Configuration, Testing Guidelines
 
 ### Community 26 - "createAndSendNotification"
-Cohesion: 0.29
-Nodes (7): createAndSendNotification(), createNotification(), ensureExpiryNotifications(), isQuietHours(), notifyHouseholdShoppingChange(), pushConfiguration(), sendPushNotification()
+Cohesion: 0.22
+Nodes (9): createAndSendNotification(), createNotification(), dispatchExpiryNotifications(), ensureExpiryNotifications(), isQuietHours(), notifyHouseholdShoppingChange(), pushConfiguration(), sendPushNotification() (+1 more)
 
 ### Community 27 - "db.mjs"
-Cohesion: 0.27
-Nodes (11): columnsFor(), defaultDatabasePath, ensureColumn(), ensureDatabaseSchema(), ensureTable(), normalizeProductName(), nowIso(), prisma (+3 more)
+Cohesion: 0.17
+Nodes (14): columnsFor(), defaultDatabasePath, ensureColumn(), ensureDatabaseSchema(), ensureTable(), normalizeProductName(), nowIso(), prisma (+6 more)
 
 ### Community 28 - "CI Build Pipeline"
 Cohesion: 0.22
@@ -237,6 +233,10 @@ Nodes (9): ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_KEYSTORE_BASE64, AND
 ### Community 30 - "Angular Bootstrap"
 Cohesion: 0.31
 Nodes (6): @angular/platform-browser@^21.2.25, @angular/router@^21.2.25, @angular/platform-browser, @angular/router, appConfig, routes
+
+### Community 31 - "NativeOAuthService"
+Cohesion: 0.24
+Nodes (4): AuthResponse, ActiveSignIn, encode(), NativeOAuthService
 
 ### Community 32 - "auth.mjs"
 Cohesion: 0.27
@@ -254,12 +254,12 @@ Nodes (10): @capacitor-mlkit/barcode-scanning@7.5.0, @capacitor-mlkit/barcode-sc
 Cohesion: 0.19
 Nodes (8): barcodeLookups, databasePath, nativeGoogleAttempt(), pollNative(), projectRoot, request(), restoreEnv(), withNativeGoogleEnvironment()
 
-### Community 36 - "native-oauth.mjs"
-Cohesion: 0.40
+### Community 36 - "ota.test.mjs"
+Cohesion: 0.22
 Nodes (4): createNativeOAuthStore(), digest(), matches(), nativeOAuthPage()
 
 ### Community 37 - "ota.mjs"
-Cohesion: 0.29
+Cohesion: 0.43
 Nodes (6): main(), nativeFingerprint(), root, run(), signManifest(), trustPath
 
 ### Community 38 - "CI Cache Configuration"
@@ -288,7 +288,7 @@ Nodes (6): piscina, overrides, @angular/build, effect, @prisma/config, deepmerge
 
 ### Community 45 - "api.service.ts"
 Cohesion: 0.11
-Nodes (24): @angular/common, @angular/core, rxjs, AppState, AuthProviders, AuthUser, BarcodeLookupResult, BarcodeProduct (+16 more)
+Nodes (26): @angular/common, @angular/core, @capacitor/core, rxjs, vitest, AppState, AuthProviders, BarcodeLookupResult (+18 more)
 
 ### Community 46 - "CI Branch Triggers"
 Cohesion: 0.40
@@ -299,7 +299,7 @@ Cohesion: 0.33
 Nodes (5): Безопасность и ограничения, Вход через Google в установленном Android-приложении, Поведение, Проверка на устройстве, Публикация
 
 ### Community 48 - "barcodes.mjs"
-Cohesion: 0.23
+Cohesion: 0.36
 Nodes (6): createBarcodeLookup(), lookup(), normalizeBarcode(), rememberHouseholdBarcode(), text(), unavailable()
 
 ### Community 50 - "Android Splash Composition"
@@ -322,10 +322,6 @@ Nodes (3): Production VPS migration, Homie application, Production deployment
 Cohesion: 0.40
 Nodes (4): Данные и API, Добавление товаров по штрихкоду, Проверка на сайте и устройстве, Сканирование
 
-### Community 103 - "index.mjs"
-Cohesion: 0.29
-Nodes (5): dispatchExpiryNotifications(), expiryNotificationTimer, port, runExpiryNotificationCheck(), server
-
 ### Community 105 - "Q: Изучи приложение и скажи какие мощности сервера нужны для его запуска"
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: Изучи приложение и скажи какие мощности сервера нужны для его запуска, Source Nodes
@@ -336,23 +332,23 @@ Nodes (3): config, @capacitor/cli@^7.6.0, @capacitor/cli
 
 ## Knowledge Gaps
 - **47 isolated node(s):** `UIKit`, `PackageDescription`, `Homie web application shell`, `Public account deletion page`, `Production VPS migration` (+42 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 356 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 355 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **69 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `App` connect `Angular Application Logic` to `Recipe Domain Types`, `.compareFridgeItems`, `UI Mutation Workflows`, `AppNotification`, `.runMutation`, `api.service.ts`, `Recipe Picker Session`, `Recipe Catalog State`, `.enablePushNotifications`, `.cancelSwipe`, `.runMutation`, `.acceptAuthentication`, `Angular Bootstrap`, `app.spec.ts`?**
-  _High betweenness centrality (0.202) - this node is a cross-community bridge._
+- **Why does `App` connect `Angular Application Logic` to `Recipe Domain Types`, `.compareFridgeItems`, `UI Mutation Workflows`, `AppNotification`, `.loadState`, `api.service.ts`, `Recipe Picker Session`, `Recipe Catalog State`, `.cancelSwipe`, `ShoppingItem`, `.runMutation`, `.acceptAuthentication`, `Angular Bootstrap`, `app.spec.ts`?**
+  _High betweenness centrality (0.204) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `createApiServer()` (e.g. with `serializeDevUser()` and `serializeFridgeItem()`) actually correct?**
   _`createApiServer()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `UIKit`, `PackageDescription`, `Homie web application shell` to the rest of the system?**
   _47 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `API Validation Layer` be split into smaller, more focused modules?**
   _Cohesion score 0.05254237288135593 - nodes in this community are weakly interconnected._
-- **Why does `ApiService` connect `Frontend API Models` to `Recipe Domain Types`, `AppNotification`, `api.service.ts`, `native-oauth.service.ts`, `app.spec.ts`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+- **Why does `ApiService` connect `Frontend API Models` to `Recipe Domain Types`, `DevUser`, `AppNotification`, `api.service.ts`, `NotificationPreferences`, `app.spec.ts`, `NativeOAuthService`?**
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Should `Angular Application Logic` be split into smaller, more focused modules?**
   _Cohesion score 0.04612159329140461 - nodes in this community are weakly interconnected._
 - **Why does `zod` connect `API Validation Layer` to `Package Dependencies`, `package.json`?**
-  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._

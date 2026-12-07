@@ -175,6 +175,21 @@ h3 {
   color: var(--danger);
 }
 
+.auth-password {
+  display: grid;
+  gap: 6px;
+}
+
+.auth-password button {
+  justify-self: end;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+}
+
 .shell {
   width: min(100%, 400px);
   min-height: 100dvh;

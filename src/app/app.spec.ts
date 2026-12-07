@@ -121,6 +121,20 @@ describe('App', () => {
     }).compileComponents();
   });
 
+  it('rejects mismatched passwords before submitting registration', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app['setAuthMode']('register');
+    app['authForm'].password = 'first-password';
+    app['authForm'].passwordConfirmation = 'second-password';
+
+    await app['submitAuth']();
+
+    expect(app['authError']()).toBe('Пароли не совпадают.');
+    expect(app['saving']()).toBe(false);
+    fixture.destroy();
+  });
+
   it('saves manual recipe translations and updates the admin status without hiding failures', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance as any;

@@ -338,6 +338,8 @@ export class App implements OnDestroy, OnInit {
   protected readonly apiError = signal('');
   protected readonly authMode = signal<AuthMode>('login');
   protected readonly authError = signal('');
+  protected readonly passwordVisible = signal(false);
+  protected readonly confirmationVisible = signal(false);
   protected readonly accountDeletionComplete = signal(false);
   protected readonly currentUser = signal<AuthUser | null>(null);
   protected readonly authProviders = signal<AuthProviders>({
@@ -355,6 +357,7 @@ export class App implements OnDestroy, OnInit {
     displayName: '',
     email: '',
     password: '',
+    passwordConfirmation: '',
   };
   protected readonly household = signal<Household | null>(null);
   protected readonly mealPlan = signal<MealPlanEntry[]>([]);
@@ -711,6 +714,13 @@ export class App implements OnDestroy, OnInit {
     if (this.saving()) {
       return;
     }
+    if (
+      this.authMode() === 'register' &&
+      this.authForm.password !== this.authForm.passwordConfirmation
+    ) {
+      this.authError.set('Пароли не совпадают.');
+      return;
+    }
     this.saving.set(true);
     this.authError.set('');
     try {
@@ -738,8 +748,16 @@ export class App implements OnDestroy, OnInit {
   }
 
   protected setAuthMode(mode: AuthMode): void {
+    if (this.authMode() !== mode) this.resetPasswordFields();
     this.authMode.set(mode);
     this.authError.set('');
+  }
+
+  private resetPasswordFields(): void {
+    this.authForm.password = '';
+    this.authForm.passwordConfirmation = '';
+    this.passwordVisible.set(false);
+    this.confirmationVisible.set(false);
   }
 
   protected async startOAuth(provider: 'google' | 'apple'): Promise<void> {
@@ -784,7 +802,7 @@ export class App implements OnDestroy, OnInit {
     this.api.setSessionToken(response.token);
     this.currentUser.set(response.user);
     this.loadAccountPreferences(response.user.id);
-    this.authForm.password = '';
+    this.resetPasswordFields();
     if (this.accountDeletionPage) return;
     await this.loadState();
     void this.syncPushState();
@@ -2915,7 +2933,7 @@ export class App implements OnDestroy, OnInit {
     this.apiError.set('');
     this.authError.set('');
     this.authMode.set('login');
-    this.authForm.password = '';
+    this.resetPasswordFields();
     this.onboardingOpen.set(false);
     this.onboardingStepIndex.set(0);
     this.activeTab.set('fridge');

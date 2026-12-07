@@ -90,19 +90,40 @@
               required
             />
           </label>
-          <label>
-            Пароль
+          <div class="auth-password">
+            <label for="auth-password">Пароль</label>
             <input
+              id="auth-password"
               name="password"
               [(ngModel)]="authForm.password"
               [autocomplete]="
                 authMode() === 'login' || accountDeletionPage ? 'current-password' : 'new-password'
               "
               minlength="8"
-              type="password"
+              [type]="passwordVisible() ? 'text' : 'password'"
               required
             />
-          </label>
+            <button type="button" (click)="passwordVisible.set(!passwordVisible())">
+              {{ passwordVisible() ? 'Скрыть пароль' : 'Показать пароль' }}
+            </button>
+          </div>
+          @if (authMode() === 'register' && !accountDeletionPage) {
+            <div class="auth-password">
+              <label for="auth-password-confirmation">Повторите пароль</label>
+              <input
+                id="auth-password-confirmation"
+                name="password-confirmation"
+                [(ngModel)]="authForm.passwordConfirmation"
+                autocomplete="new-password"
+                [type]="confirmationVisible() ? 'text' : 'password'"
+                minlength="8"
+                required
+              />
+              <button type="button" (click)="confirmationVisible.set(!confirmationVisible())">
+                {{ confirmationVisible() ? 'Скрыть повтор пароля' : 'Показать повтор пароля' }}
+              </button>
+            </div>
+          }
           @if (authError()) {
             <p class="auth-error" role="alert">{{ authError() }}</p>
           }
@@ -2617,8 +2638,6 @@
           </div>
           @if (hasPlus()) {
             <span class="plan-badge">Plus</span>
-          } @else {
-            <app-icon class="row-chevron" name="chevron" />
           }
         </div>
 
@@ -3196,7 +3215,7 @@
 
         <div class="onboarding-actions">
           <button class="secondary-action" type="button" (click)="skipOnboarding()">
-            Пропустить
+            {{ onboardingStep().kind === 'notifications' ? 'Без уведомлений' : 'Пропустить' }}
           </button>
           <button
             class="secondary-action"
@@ -3219,7 +3238,9 @@
             {{
               onboardingStep().kind === 'notifications' && notificationsEnabled()
                 ? 'Начать пользоваться'
-                : onboardingStep().action
+                : onboardingStep().kind === 'notifications'
+                  ? onboardingStep().action
+                  : 'Далее'
             }}
           </button>
         </div>
