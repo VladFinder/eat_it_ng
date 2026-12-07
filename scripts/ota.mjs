@@ -45,6 +45,7 @@ export function nativeFingerprint(projectRoot) {
   const lock = JSON.parse(readFileSync(join(projectRoot, 'package-lock.json'), 'utf8'));
   const nativePackages = Object.entries(pkg.dependencies)
     .filter(([name]) => {
+      if (name === '@capacitor/ios') return false;
       const metadata = JSON.parse(
         readFileSync(join(projectRoot, 'node_modules', name, 'package.json'), 'utf8'),
       );

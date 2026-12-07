@@ -77,6 +77,11 @@ test('native fingerprint is stable before and after cap sync but detects native 
     mkdirSync(join(fixture, 'android/app/src/main/res/xml'), { recursive: true });
     writeFileSync(generatedConfig, '<widget><access origin="*" /></widget>');
     assert.equal(nativeFingerprint(fixture), cleanFingerprint);
+    const lockPath = join(fixture, 'package-lock.json');
+    const lock = JSON.parse(readFileSync(lockPath, 'utf8'));
+    lock.packages['node_modules/@capacitor/ios'].integrity = 'ios-only-change';
+    writeFileSync(lockPath, JSON.stringify(lock));
+    assert.equal(nativeFingerprint(fixture), cleanFingerprint);
     const manifest = join(fixture, 'android/app/src/main/AndroidManifest.xml');
     writeFileSync(manifest, readFileSync(manifest, 'utf8') + '\n<!-- native edit -->\n');
     assert.notEqual(nativeFingerprint(fixture), cleanFingerprint);
