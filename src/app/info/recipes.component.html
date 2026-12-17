@@ -1,0 +1,59 @@
+<header>
+  <a href="/info" class="logo"
+    ><img width="42" height="42" src="/play-assets/homie-icon-192.png" alt="" />Homie</a
+  >
+  <a href="/demo" class="try">Открыть демо →</a>
+</header>
+<main>
+  <h1>Рецепты по продуктам из холодильника</h1>
+  <p>
+    Выберите продукты из холодильника. Останутся блюда, в которых есть все выбранные ингредиенты.
+    Откройте рецепт, чтобы проверить, что ещё понадобится.
+  </p>
+  <div class="choices" role="group" aria-label="Подбор рецептов по продуктам">
+    @for (product of choices; track product) {
+      <button (click)="toggle(product)" [attr.aria-pressed]="selected().includes(product)">
+        {{ product }}
+      </button>
+    }
+    @if (selected().length) {
+      <button class="clear" (click)="selected.set([])">Сбросить</button>
+    }
+  </div>
+  <h2 aria-live="polite">Домашние рецепты · {{ matching().length }}</h2>
+  <div class="list">
+    @for (dish of matching(); track dish.id) {
+      <details>
+        <summary>
+          <img width="74" height="74" [src]="dish.imageUrl" alt="" loading="lazy" />
+          <span
+            >{{ dish.title }}<small>{{ dish.subtitle }} · 2 порции</small></span
+          >
+        </summary>
+        <div class="instructions">
+          <h3>Ингредиенты</h3>
+          <ul>
+            @for (item of dish.ingredients; track item.name) {
+              <li>{{ item.name }} — {{ item.quantity }} {{ item.unit }}</li>
+            }
+          </ul>
+          <h3>Как приготовить</h3>
+          <ol>
+            @for (step of dish.steps; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+        </div>
+      </details>
+    } @empty {
+      <p>
+        Такого сочетания пока нет. Уберите один из продуктов или
+        <button class="clear" (click)="selected.set([])">покажите все рецепты</button>.
+      </p>
+    }
+  </div>
+</main>
+<footer>
+  <a href="/info">Как Homie помогает планировать меню и покупки</a>
+  <a href="/">Войти</a>
+</footer>

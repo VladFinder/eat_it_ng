@@ -1,22 +1,30 @@
-import { demoMode } from './app/core/demo-mode';
 import { Capacitor } from '@capacitor/core';
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { demoMode } from './app/core/demo-mode';
 
-const infoPage = /^\/info\/?$/.test(location.pathname) && !Capacitor.isNativePlatform();
+const publicPage = /^\/(info|recipes)\/?$/.test(location.pathname) && !Capacitor.isNativePlatform();
 
 async function start() {
-  if (infoPage) {
-    const { InfoComponent } = await import('./app/info/info.component');
-    return bootstrapApplication(InfoComponent);
+  if (publicPage) {
+    const { PublicPages, publicRoutes } = await import('./app/info/public-pages');
+    return bootstrapApplication(PublicPages, {
+      providers: [
+        provideRouter(publicRoutes),
+        ...(document.querySelector('[ngh]') ? [provideClientHydration()] : []),
+      ],
+    });
   }
+  const [{ App }, { appConfig }] = await Promise.all([
+    import('./app/app'),
+    import('./app/app.config'),
+  ]);
   return bootstrapApplication(App, await appConfig());
 }
 
 start().catch((err) => console.error(err));
 
-if (!infoPage && !demoMode && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
+if (!publicPage && !demoMode && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/sw.js').catch((error) => {
       console.error('Service worker registration failed', error);

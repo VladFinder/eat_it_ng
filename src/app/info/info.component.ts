@@ -1,9 +1,9 @@
-import { Component, inject } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { Component } from '@angular/core';
+import { setPublicMetadata } from './public-metadata';
 import { MealPreviewComponent } from './meal-preview.component';
 
 @Component({
-  selector: 'app-root',
+  selector: 'app-info',
   imports: [MealPreviewComponent],
   host: { class: 'info-page' },
   templateUrl: './info.component.html',
@@ -11,6 +11,16 @@ import { MealPreviewComponent } from './meal-preview.component';
 })
 export class InfoComponent {
   constructor() {
-    inject(Title).setTitle('Homie — продукты, рецепты и покупки для всей семьи');
+    setPublicMetadata(
+      'info',
+      'Homie — учёт сроков годности продуктов и меню на неделю',
+      'Узнайте, как вести запасы в холодильнике, получать напоминания о сроках годности и делиться списком покупок с семьёй. Попробуйте Homie без регистрации.',
+      {
+        '@type': 'WebApplication',
+        name: 'Homie',
+        applicationCategory: 'LifestyleApplication',
+        operatingSystem: 'Web',
+      },
+    );
   }
 }

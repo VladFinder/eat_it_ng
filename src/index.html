@@ -2,7 +2,20 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Homie</title>
+  <title>Homie — учёт продуктов и общий список покупок для семьи</title>
+  <meta name="description" content="Войдите в Homie, чтобы следить за сроками годности продуктов, вести общий список покупок, подбирать рецепты и планировать меню на неделю.">
+  <link rel="canonical" href="https://homie-web.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Homie">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Homie — учёт продуктов и общий список покупок для семьи">
+  <meta property="og:description" content="Домашние запасы, список покупок и меню на неделю для всей семьи.">
+  <meta property="og:url" content="https://homie-web.app/">
+  <meta property="og:image" content="https://homie-web.app/play-assets/homie-play-feature-1024x500.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json" id="site-schema">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Homie","url":"https://homie-web.app/","inLanguage":"ru-RU"}
+  </script>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#1f6449">
@@ -17,6 +30,12 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <noscript>
+      <h1>Homie — учёт продуктов и общий список покупок</h1>
+      <p>Чтобы войти, включите JavaScript. Без него можно <a href="/info">узнать о Homie</a>
+        и открыть <a href="/recipes">домашние рецепты с пошаговыми инструкциями</a>.</p>
+    </noscript>
+  </app-root>
 </body>
 </html>
