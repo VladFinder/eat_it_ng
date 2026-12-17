@@ -5,11 +5,17 @@ export type RecipePickSource = 'all' | 'likes' | 'mine';
 
 interface RecipeCandidate {
   id: string;
+  source?: string;
   mine: boolean;
   liked: boolean;
   mealTypes?: RecipeMealType[];
   usedIngredients?: string[];
   missedIngredients?: string[];
+}
+
+// Keep previously saved imports accessible through favorites.
+export function isHomeRecipe(recipe: RecipeCandidate): boolean {
+  return recipe.mine || !recipe.source || recipe.source === 'catalog' || recipe.source === 'user';
 }
 
 export function eligibleRecipes<T extends RecipeCandidate>(
@@ -24,6 +30,7 @@ export function eligibleRecipes<T extends RecipeCandidate>(
     const total = missing + (recipe.usedIngredients?.length ?? 0);
     return (
       total > 0 &&
+      (source !== 'all' || isHomeRecipe(recipe)) &&
       (source !== 'mine' || recipe.mine) &&
       (source !== 'likes' || recipe.liked) &&
       (mealType === 'all' || recipe.mealTypes?.includes(mealType) === true) &&

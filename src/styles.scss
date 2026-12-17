@@ -2881,7 +2881,7 @@ a.secondary-action {
 }
 
 @media (min-width: 760px) {
-  body {
+  body:not(:has(.info-page)) {
     padding-block: 18px;
   }
 

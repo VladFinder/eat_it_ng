@@ -146,6 +146,9 @@
           </div>
         }
         @if (!accountDeletionPage && !devMode()) {
+          @if (demoUrl === '/demo') {
+            <a class="info-link" href="/info">Как работает Homie</a>
+          }
           <a class="demo-link" [href]="demoUrl">Попробовать без входа <span>→</span></a>
         }
       }
@@ -2431,7 +2434,7 @@
 
     @if (!devMode() && activeTab() === 'recipes') {
       <section class="screen">
-        <p class="catalog-intro">Ищите новые вкусы или просто листайте рецепты</p>
+        <p class="catalog-intro">Ищите домашние блюда по названию или продуктам</p>
         <button
           data-tour="create" class="secondary-action create-recipe-button action-with-icon"
           type="button"

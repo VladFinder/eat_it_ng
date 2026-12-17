@@ -1210,6 +1210,23 @@ describe('App', () => {
       fixture.destroy();
     });
 
+    it('keeps saved imports in favorites without mixing them into home suggestions', () => {
+      const fixture = TestBed.createComponent(App);
+      const app = fixture.componentInstance as any;
+      const imported = {
+        ...recipe('old', 'Импорт', { used: ['Яйца'], liked: true }),
+        source: 'spoonacular-catalog',
+      };
+      const home = { ...recipe('home', 'Омлет', { used: ['Яйца'] }), source: 'catalog' };
+      app.recipes.set([imported, home]);
+      expect(app.recipeList()).toEqual([home]);
+      app.activeRecipeTab.set('available');
+      expect(app.recipeList()).toEqual([home]);
+      app.activeRecipeTab.set('likes');
+      expect(app.recipeList()).toEqual([imported]);
+      fixture.destroy();
+    });
+
     it('searches recipes and applies availability and ownership filters', () => {
       const fixture = TestBed.createComponent(App);
       const app = fixture.componentInstance as any;

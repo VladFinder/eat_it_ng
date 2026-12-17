@@ -37,6 +37,14 @@
   overflow-wrap: anywhere;
 }
 
+.info-link {
+  display: block;
+  text-align: center;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 10px;
+}
+
 .demo-link,
 .demo-bar,
 .lesson-hint,

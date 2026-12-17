@@ -1,0 +1,22 @@
+<div class="scene" role="group" aria-label="Попробуйте выбрать блюдо и добавить продукт в покупки">
+  <div class="switch">
+    @for (meal of meals; track meal.dish) {
+      <button [attr.aria-pressed]="meal === selected()" (click)="selected.set(meal)">
+        {{ meal.label }}
+      </button>
+    }
+  </div>
+  @let recipe = selected().recipe;
+  @let missing = recipe.ingredients[recipe.ingredients.length - 1];
+  @let added = shopping().has(missing);
+  <img class="plate" [src]="'/demo-plate.svg#' + selected().image" alt="" />
+  <div class="time">{{ recipe.preparationMinutes }}<small>мин</small></div>
+  <div class="slip" aria-live="polite">
+    <h2>{{ recipe.title }}</h2>
+    <p>Дома есть {{ recipe.ingredients.slice(0, -1).join(', ').toLowerCase() }}</p>
+    <button [attr.aria-pressed]="added" (click)="toggleShopping(missing)">
+      <b aria-hidden="true">{{ added ? '✓' : '+' }}</b>
+      {{ added ? 'В покупках · ' : 'Добавить в покупки · ' }}{{ missing.toLowerCase() }}
+    </button>
+  </div>
+</div>

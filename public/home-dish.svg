@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <defs>
+    <pattern id="linen" width="28" height="28" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#f8eed7"/>
+      <path d="M0 7h28M7 0v28" stroke="#cc965a" stroke-width="12" opacity=".17"/>
+    </pattern>
+    <g id="herb">
+      <path d="M0 0Q-38 3-35-30Q-4-35 0 0Q1-37 27-34Q37-9 0 0" fill="#347754"/>
+      <path d="M-22-18L0 0L18-23" fill="none" stroke="#9eca80" stroke-width="3"/>
+    </g>
+    <g id="potato" fill="#e9ae55" stroke="#bd7438" stroke-width="4">
+      <path d="M-51 4C-42-39 4-45 35-28C61-13 59 24 29 35Q-59 52-51 4"/>
+      <path d="M-27-6l1-1M16 5l1-1M-8 23l1-1M31-13l1-1" stroke-linecap="round" stroke-width="7"/>
+    </g>
+    <g id="apple">
+      <path d="M0-33C59-60 65 26 18 44Q8 48 0 43Q-11 48-24 41C-66 14-54-60 0-33" fill="#e96847"/>
+      <path d="M-27-15Q-36-4-29 9" fill="none" stroke="#ffb781" stroke-linecap="round" stroke-width="8"/>
+      <use href="#herb" transform="translate(0 -29) scale(.9)"/>
+    </g>
+    <g id="patty">
+      <ellipse cy="6" rx="48" ry="39" fill="#af5c27"/>
+      <ellipse rx="48" ry="39" fill="#ebae49"/>
+      <path d="M-27-8Q-6-34 18-15M-10 14Q12 25 27 4" fill="none" stroke="#ca7832" stroke-linecap="round" stroke-width="8"/>
+    </g>
+    <g id="bowl">
+      <path d="M-91 0Q-80 80 0 80T91 0" fill="#40816f"/>
+      <path d="M-86 22Q0 63 86 22" stroke="#95c7a3" stroke-width="9" fill="none"/>
+      <ellipse rx="92" ry="31" fill="#21624f"/>
+      <ellipse rx="80" ry="23" fill="currentColor"/>
+    </g>
+  </defs>
+  <path fill="url(#linen)" d="M0 0h400v280H0z"/>
+  <circle cx="204" cy="145" r="122" fill="#c4a982" opacity=".5"/>
+  <circle cx="200" cy="138" r="122" fill="#fffdf3"/>
+  <circle cx="200" cy="138" r="100" fill="#fbf2db" stroke="#ecdebe" stroke-width="4"/>
+  <style>svg > g {display:none} svg > g:target {display:inline}</style>
+  <g id="potatoes">
+    <use href="#potato" transform="translate(172 117) rotate(-35)"/>
+    <use href="#potato" transform="translate(229 161) rotate(18)"/>
+    <use href="#herb" transform="translate(225 119) rotate(18)"/>
+  </g>
+  <g id="cakes">
+    <use href="#patty" x="164" y="116"/><use href="#patty" x="235" y="120"/>
+    <use href="#patty" x="195" y="169"/><use href="#herb" x="197" y="149"/>
+  </g>
+  <g id="apples">
+    <use href="#apple" transform="translate(169 134) rotate(-18)"/>
+    <use href="#apple" transform="translate(235 159) rotate(20)"/>
+  </g>
+  <g id="soup">
+    <use href="#bowl" color="#f09a42" x="200" y="124"/>
+    <path d="M167 91c-20-19 16-19 0-36M204 86c-20-19 16-19 0-36" fill="none" stroke="#c89158" stroke-linecap="round" stroke-width="6"/>
+    <use href="#herb" transform="translate(224 133) rotate(30) scale(.75)"/>
+  </g>
+  <g id="grain">
+    <use href="#bowl" color="#efc975" x="200" y="123"/>
+    <path d="M210 111l43-45" stroke="#a76d43" stroke-linecap="round" stroke-width="15"/>
+    <path d="M153 123l4 3m18-13l3 1m14 15l3-1m29-4l3 3" stroke="#b27b43" stroke-linecap="round" stroke-width="7"/>
+  </g>
+  <g id="curd">
+    <use href="#bowl" color="#fffdf4" x="200" y="126"/>
+    <path d="M124 126Q142 67 193 90Q241 57 276 126" fill="#fffdf4" stroke="#e5d2b4" stroke-width="3"/>
+    <use href="#herb" transform="translate(206 115) rotate(-15)"/>
+  </g>
+  <g id="fish">
+    <path d="M120 139Q165 60 249 128L285 102V174L249 150Q165 218 120 139" fill="#6aa9ae" stroke="#336d75" stroke-width="5"/>
+    <circle cx="151" cy="133" r="6" fill="#1e4848"/>
+    <path d="M170 105Q194 137 170 172M195 124q15 15 0 30M216 124q15 15 0 30" fill="none" stroke="#336d75" stroke-width="4"/>
+    <use href="#herb" x="214" y="104"/>
+  </g>
+  <g id="beets">
+    <path d="M198 107Q129 80 142 151Q148 180 203 210Q270 157 252 125Q241 101 198 107" fill="#a33d59"/>
+    <path d="M163 143Q165 164 192 177" fill="none" stroke="#dc7081" stroke-width="10" stroke-linecap="round"/>
+    <use href="#herb" transform="translate(198 112) scale(1.7)"/>
+  </g>
+  <g id="toast">
+    <path d="M143 126Q101 78 200 75T257 126V198H143Z" stroke="#ae632c" stroke-width="11" fill="#f6cf84" stroke-linejoin="round"/>
+    <path d="M155 128L222 97L252 155L185 185Z" fill="#eda632"/>
+    <use href="#herb" x="210" y="158"/>
+  </g>
+</svg>

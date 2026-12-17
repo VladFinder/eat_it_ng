@@ -877,6 +877,9 @@ async function loadCatalogPage(prisma, query, offset) {
 }
 
 async function recipeCatalogPage(prisma, householdId, input, logger) {
+  if (input.collection === 'home') {
+    return savedRecipeCatalogPage(prisma, householdId, input, logger);
+  }
   const { query, offset, source } = input;
   let warning = '';
   if (source === 'auto' && query) {
@@ -905,18 +908,36 @@ async function recipeCatalogPage(prisma, householdId, input, logger) {
   return savedRecipeCatalogPage(prisma, householdId, input, logger, warning);
 }
 
+// Search aliases are intentionally broader than the rules for marking food as in stock.
+const homeSearchTerms = new Map([
+  ['картофель', 'картошка'],
+  ['помидоры', 'томат томаты'],
+  ['куриное филе', 'курица грудка'],
+  ['шампиньоны', 'грибы'],
+  ['гречка', 'гречневая крупа'],
+  ['овсянка', 'овсяные хлопья геркулес'],
+  ['яйца', 'яйцо'],
+  ['яблоки', 'яблоко'],
+  ['огурцы', 'огурец'],
+  ['макароны', 'паста'],
+  ['филе минтая', 'минтай рыба'],
+  ['манная крупа', 'манка'],
+]);
+
 async function savedRecipeCatalogPage(prisma, householdId, input, logger, warning = '') {
   const { query, offset } = input;
+  const home = input.collection === 'home';
+  const where = { householdId: null, source: home ? 'catalog' : { not: 'user' } };
   if (!query.trim()) {
     const page = await prisma.dish.findMany({
-      where: { householdId: null, source: { not: 'user' } },
+      where,
       select: { id: true },
       orderBy: [{ title: 'asc' }, { id: 'asc' }],
       skip: offset,
       take: CATALOG_PAGE_SIZE + 1,
     });
     const ids = page.slice(0, CATALOG_PAGE_SIZE).map((dish) => dish.id);
-    const local = await matchedDishSuggestions(prisma, householdId, 'catalog', logger, ids);
+    const local = await matchedDishSuggestions(prisma, householdId, 'catalog', logger, ids, !home);
     const byId = new Map(local.recipes.map((recipe) => [recipe.id, recipe]));
     return {
       recipes: ids.map((id) => byId.get(id)).filter(Boolean),
@@ -929,7 +950,7 @@ async function savedRecipeCatalogPage(prisma, householdId, input, logger, warnin
   const normalize = (text) => text.toLocaleLowerCase('ru').replace(/ё/g, 'е');
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   const saved = await prisma.dish.findMany({
-    where: { householdId: null, source: { not: 'user' } },
+    where,
     select: {
       id: true,
       title: true,
@@ -943,13 +964,19 @@ async function savedRecipeCatalogPage(prisma, householdId, input, logger, warnin
     dish.title,
     ...dish.ingredients.map((item) => item.product.name),
   ]);
-  const cached = texts.length
+  const cached = !home && texts.length
     ? await prisma.translationCache.findMany({
         where: { sourceLanguage: 'en', targetLanguage: 'ru', sourceText: { in: texts } },
       })
     : [];
   const translations = new Map(cached.map((item) => [item.sourceText, item.translatedText]));
   const matching = saved.filter((dish) => {
+    if (home) {
+      const names = dish.ingredients.map((item) => normalize(item.product.name));
+      const text = [normalize(dish.title), ...names, ...names.map((name) => homeSearchTerms.get(name))]
+        .join(' ');
+      return terms.every((term) => text.includes(term));
+    }
     const values = [
       dish.title,
       dish.originalTitle ?? '',
@@ -961,7 +988,7 @@ async function savedRecipeCatalogPage(prisma, householdId, input, logger, warnin
     return terms.every((term) => text.includes(term));
   });
   const ids = matching.slice(offset, offset + CATALOG_PAGE_SIZE).map((dish) => dish.id);
-  const local = await matchedDishSuggestions(prisma, householdId, 'catalog', logger, ids);
+  const local = await matchedDishSuggestions(prisma, householdId, 'catalog', logger, ids, !home);
   const byId = new Map(local.recipes.map((recipe) => [recipe.id, recipe]));
   return {
     recipes: ids.map((id) => byId.get(id)).filter(Boolean),

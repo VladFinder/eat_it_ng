@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { homeRecipes } from './home-recipes.mjs';
 import { PrismaClient } from '@prisma/client';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -75,6 +76,42 @@ async function upsertProduct(prismaClient, product) {
     normalizedName,
   );
   return rows[0].id;
+}
+
+// Insert only missing entries. Keep edits, product aliases and existing meal plan references.
+export async function seedHomeRecipes(prismaClient) {
+  const existing = await prismaClient.dish.findMany({
+    where: { id: { in: homeRecipes.map((dish) => dish.id) } },
+    select: { id: true },
+  });
+  const known = new Set(existing.map((dish) => dish.id));
+  const missing = homeRecipes.filter((dish) => !known.has(dish.id));
+  if (!missing.length) return;
+  await prismaClient.$transaction(
+    missing.map(({ ingredients, ...dish }) =>
+      prismaClient.dish.create({
+        data: {
+          ...dish,
+          source: 'catalog',
+          ingredients: {
+            create: ingredients.map(({ name, quantity, unit }) => {
+              const normalizedName = normalizeProductName(name);
+              return {
+                quantity,
+                unit,
+                product: {
+                  connectOrCreate: {
+                    where: { normalizedName },
+                    create: { name, normalizedName, aliases: '[]' },
+                  },
+                },
+              };
+            }),
+          },
+        },
+      }),
+    ),
+  );
 }
 
 async function seedLocalRecipeCatalog(prismaClient) {
@@ -427,4 +464,5 @@ export async function ensureDatabaseSchema(prismaClient = prisma) {
   )`,
   );
   await seedLocalRecipeCatalog(prismaClient);
+  await seedHomeRecipes(prismaClient);
 }

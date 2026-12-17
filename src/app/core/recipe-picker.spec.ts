@@ -22,6 +22,16 @@ const recipes = [
 ];
 
 describe('recipe picker', () => {
+  it('only suggests old imports when picking from saved recipes', () => {
+    const saved = ['spoonacular', 'spoonacular-catalog'].map((source) => ({
+      ...recipes[0],
+      source,
+    }));
+    const local = { ...recipes[0], source: 'catalog' };
+    expect(eligibleRecipes([...saved, local], 'any', 'all', 0)).toEqual([local]);
+    expect(eligibleRecipes(saved, 'available', 'likes', 0)).toEqual(saved);
+  });
+
   it('can buy every ingredient even with an empty fridge, keeping source and type filters', () => {
     const dishes = [
       {

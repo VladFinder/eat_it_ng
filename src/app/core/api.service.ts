@@ -276,7 +276,7 @@ export class ApiService {
   ): Observable<RecipeCatalogPage> {
     return this.http.get<RecipeCatalogPage>(`${this.baseUrl}/recipes/catalog`, {
       ...this.options(),
-      params: { query, offset, source },
+      params: { query, offset, source, collection: 'home' },
     });
   }
 

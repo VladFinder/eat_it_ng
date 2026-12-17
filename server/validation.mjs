@@ -224,6 +224,7 @@ export const recipeCatalogQuerySchema = z
     query: z.string().trim().max(120).default(''),
     offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
     source: z.enum(['auto', 'local', 'remote']).default('auto'),
+    collection: z.enum(['home', 'all']).default('all'),
   })
   .refine((value) => value.source === 'local' || value.offset <= 900, {
     message: 'Недопустимая страница каталога.',

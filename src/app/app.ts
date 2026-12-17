@@ -24,6 +24,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import {
   eligibleRecipes,
+  isHomeRecipe,
   pickRecipe,
   RecipePickMode,
   RecipePickSource,
@@ -567,6 +568,7 @@ export class App implements OnDestroy, OnInit {
       .filter((recipe) => {
         if (tab === 'mine') return recipe.mine;
         if (tab === 'likes') return recipe.liked;
+        if (!isHomeRecipe(recipe)) return false;
         if (tab === 'available')
           return (
             (recipe.usedIngredients?.length ?? 0) > 0 && (recipe.missedIngredients?.length ?? 0) <= 2

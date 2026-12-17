@@ -3111,3 +3111,65 @@ test('scanned products save with learned names scoped to the household, shared w
   assert.equal((await request('/api/auth/account', { method: 'DELETE', headers: otherHeaders })).status, 200);
   assert.equal(await prisma.householdBarcodeProduct.count({ where: { householdId: owner.user.householdId } }), 0);
 });
+
+test('home catalog is repeatable, complete and never falls back to external providers', async () => {
+  const { seedHomeRecipes } = await import('./db.mjs');
+  const { homeRecipes } = await import('./home-recipes.mjs');
+  const { recipeMealTypes } = await import('./recipe-types.mjs');
+  const { headers } = await recipeAccount('home-catalog@example.com');
+  const imported = await prisma.dish.create({
+    data: { source: 'spoonacular-catalog', title: 'Драники из импорта', translationStatus: 'machine' },
+  });
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = (url, options) => {
+    if (new URL(url).origin === baseUrl) return realFetch(url, options);
+    calls.push(url);
+    throw new Error('Unexpected external call');
+  };
+  process.env.SPOONACULAR_API_KEY = 'test';
+  process.env.YANDEX_TRANSLATE_API_KEY = 'test';
+  try {
+    await seedHomeRecipes(prisma);
+    const where = { id: 'catalog-dish-draniki' };
+    await prisma.dish.update({ where, data: { title: 'Драники домашние', translationStatus: 'manual' } });
+    await seedHomeRecipes(prisma);
+    const dishes = await prisma.dish.findMany({
+      where: { id: { in: homeRecipes.map((dish) => dish.id) } }, include: { ingredients: true },
+    });
+    assert.equal(dishes.length, homeRecipes.length);
+    for (const dish of dishes) {
+      assert.ok(JSON.parse(dish.instructions).length >= 3);
+      const types = JSON.parse(dish.mealTypes);
+      assert.ok(types.length && types.every((type) => recipeMealTypes.includes(type)));
+      assert.ok(dish.ingredients.length >= 2);
+      assert.ok(dish.ingredients.every((item) => item.quantity > 0 && item.unit));
+    }
+    const page = async (params) => {
+      const response = await request('/api/recipes/catalog?collection=home&' + new URLSearchParams(params), { headers });
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    const first = await page({});
+    assert.equal(first.source, 'local');
+    assert.equal(first.nextOffset, 20);
+    const second = await page({ offset: first.nextOffset, source: 'local' });
+    assert.ok(second.recipes.length);
+    assert.ok([...first.recipes, ...second.recipes].every((item) => item.source === 'catalog'));
+    const search = await page({ query: 'драники' });
+    assert.deepEqual(search.recipes.map((item) => item.title), ['Драники домашние']);
+    assert.ok(search.recipes[0].missedIngredients.some((item) => /^картофель 500 г$/iu.test(item)));
+    assert.ok((await page({ query: 'картошка' })).recipes.some((dish) => dish.id === where.id));
+    assert.deepEqual(
+      (await page({ query: 'курица макароны' })).recipes.map((dish) => dish.id),
+      ['catalog-dish-chicken-pasta'],
+    );
+    assert.deepEqual((await page({ query: 'несуществующееблюдо' })).recipes, []);
+    const matches = await (await request('/api/recipes/matches', { headers })).json();
+    assert.ok(matches.recipes.some((dish) => dish.id === imported.id));
+    assert.deepEqual(calls, []);
+  } finally {
+    globalThis.fetch = realFetch;
+    clearExternalConfiguration();
+  }
+});

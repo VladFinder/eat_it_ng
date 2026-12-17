@@ -15,6 +15,16 @@ describe('ApiService session transport', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
+  it('requests the home collection on initial load and subsequent searches', () => {
+    const api = TestBed.inject(ApiService);
+    for (const query of ['', 'суп']) {
+      api.getRecipes(query).subscribe();
+      const request = http.expectOne((req) => req.url === '/api/recipes/catalog');
+      expect(request.request.params.get('collection')).toBe('home');
+      request.flush({ recipes: [] });
+    }
+  });
+
   afterEach(() => {
     http.verify();
     localStorage.removeItem('eat-it.session-token');
