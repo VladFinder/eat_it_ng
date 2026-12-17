@@ -1,3 +1,7 @@
+import { DEMO_MODE, demoUrl } from './core/demo-mode';
+import { demoLikes, dinnerId } from './core/demo-data';
+import { Lesson, lessons, TabId, tours } from './core/tours';
+import { TourComponent } from './ui/tour.component';
 import { LiveUpdateService } from './core/live-update.service';
 import { LiveUpdateComponent } from './core/live-update.component';
 import { NativeOAuthService } from './core/native-oauth.service';
@@ -52,7 +56,6 @@ import {
   Unit,
 } from './core/models';
 
-type TabId = 'fridge' | 'shopping' | 'pick' | 'recipes' | 'profile';
 type RecipeTab = 'all' | 'available' | 'mine' | 'likes' | 'planned';
 type ShoppingFilter = 'all' | ItemCategory;
 type FridgeStatusFilter = 'all' | 'expired' | 'soon' | 'no-expiry';
@@ -60,7 +63,7 @@ type FridgeSort = 'newest' | 'oldest' | 'expiry' | 'name';
 type ShoppingSort = 'newest' | 'oldest' | 'name' | 'status';
 type AuthMode = 'login' | 'register';
 type ProfileSection =
-  'menu' | 'subscription' | 'household' | 'notifications' | 'support' | 'feedback' | 'about';
+  'menu' | 'help' | 'subscription' | 'household' | 'notifications' | 'support' | 'feedback' | 'about';
 type DevSection =
   | 'overview'
   | 'users'
@@ -70,15 +73,6 @@ type DevSection =
   | 'events'
   | 'infra'
   | 'recipes';
-
-interface OnboardingStep {
-  tab: TabId;
-  label: string;
-  title: string;
-  body: string;
-  action: string;
-  kind?: 'notifications';
-}
 
 interface Recipe {
   mealTypes?: RecipeMealType[];
@@ -140,59 +134,15 @@ const LEGACY_DEMO_RECIPE_TITLES = new Set([
   'Теплый салат с фасолью',
 ]);
 
-const ONBOARDING_STEPS: OnboardingStep[] = [
-  {
-    tab: 'fridge',
-    label: 'Шаг 1 из 6',
-    title: 'Начните с того, что уже есть дома',
-    body: 'Добавляйте продукты, бытовую химию или лекарства. Указывайте количество и срок годности там, где он важен.',
-    action: 'Далее',
-  },
-  {
-    tab: 'shopping',
-    label: 'Шаг 2 из 6',
-    title: 'Покупки собираются в один список',
-    body: 'Свайпните карточку в запасах вправо, чтобы перенести товар в покупки, или влево, чтобы удалить. Доведите свайп до появления яркой иконки и отпустите: действие выполнится сразу, без нажатия. Для редактирования нажмите три точки.',
-    action: 'Далее',
-  },
-  {
-    tab: 'pick',
-    label: 'Шаг 3 из 6',
-    title: 'Бросьте кубик — выберите, что приготовить',
-    body: 'Выберите, что хотите приготовить: завтрак, обед, ужин или десерт. Используйте запасы или включите «Докупить всё» — даже если холодильник пуст. Бросьте кубик и получите подходящий рецепт.',
-    action: 'Показать рецепты',
-  },
-  {
-    tab: 'recipes',
-    label: 'Шаг 4 из 6',
-    title: 'Рецепты сохраняют удачные идеи',
-    body: 'Здесь собраны рецепты из базы, избранное и рецепты вашего дома. Добавляйте свои рецепты. Зелёным отмечено, что уже есть, красным — что нужно докупить.',
-    action: 'Показать профиль',
-  },
-  {
-    tab: 'profile',
-    label: 'Шаг 5 из 6',
-    title: 'В профиле настраивается общий дом',
-    body: 'Переименуйте группу и пригласите участника по email, чтобы вести общий холодильник и список покупок.',
-    action: 'Настроить уведомления',
-  },
-  {
-    tab: 'profile',
-    label: 'Шаг 6 из 6',
-    title: 'Включите уведомления',
-    body: 'Homie сообщит, когда подходит срок годности и когда участник семьи добавляет или убирает товар из списка покупок.',
-    action: 'Включить уведомления',
-    kind: 'notifications',
-  },
-];
-
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, FormsModule, LoadMoreDirective, LiveUpdateComponent, IconComponent, BarcodeAddComponent],
+  imports: [TourComponent, CommonModule, FormsModule, LoadMoreDirective, LiveUpdateComponent, IconComponent, BarcodeAddComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App implements OnDestroy, OnInit {
+  protected readonly demo = inject(DEMO_MODE);
+  protected readonly demoUrl = demoUrl;
   protected readonly liveUpdate = inject(LiveUpdateService);
   protected readonly nativeOAuth = inject(NativeOAuthService);
   private readonly api = inject(ApiService);
@@ -204,9 +154,8 @@ export class App implements OnDestroy, OnInit {
   private recipeMatchesKey = '';
   private toastTimer: number | null = null;
   private refreshTimer: number | null = null;
-  protected readonly accountDeletionPage = new URLSearchParams(window.location.search).has(
-    'delete-account',
-  );
+  protected readonly accountDeletionPage =
+    !this.demo && new URLSearchParams(window.location.search).has('delete-account');
 
   protected readonly tabs: { id: TabId; label: string; icon: IconName }[] = [
     { id: 'fridge', label: 'Запасы', icon: 'home' },
@@ -336,7 +285,9 @@ export class App implements OnDestroy, OnInit {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly apiError = signal('');
-  protected readonly authMode = signal<AuthMode>('login');
+  protected readonly authMode = signal<AuthMode>(
+    !this.accountDeletionPage && new URLSearchParams(location.search).has('register') ? 'register' : 'login',
+  );
   protected readonly authError = signal('');
   protected readonly passwordVisible = signal(false);
   protected readonly confirmationVisible = signal(false);
@@ -349,10 +300,14 @@ export class App implements OnDestroy, OnInit {
   });
   protected readonly onboardingOpen = signal(false);
   protected readonly onboardingStepIndex = signal(0);
-  protected readonly onboardingSteps = ONBOARDING_STEPS;
-  protected readonly onboardingStep = computed(
-    () => this.onboardingSteps[this.onboardingStepIndex()] ?? this.onboardingSteps[0],
-  );
+  protected readonly lessons = lessons.filter(item => this.demo || item.id !== 'dinner');
+  protected readonly lesson = signal<Lesson>('intro');
+  protected readonly onboardingSteps = signal(tours.intro);
+  protected readonly onboardingStep = computed(() => this.onboardingSteps()[this.onboardingStepIndex()]);
+  protected readonly hint = signal<TabId | null>(null);
+  private direction = 1;
+  protected readonly dinnerComplete = signal(false);
+  protected readonly demoInvite = signal(true);
   protected readonly authForm = {
     displayName: '',
     email: '',
@@ -548,6 +503,7 @@ export class App implements OnDestroy, OnInit {
   protected readonly hasPlus = computed(() => this.household()?.subscription?.isPlus ?? false);
   protected readonly subscriptionSource = computed(() => {
     const provider = this.household()?.subscription?.provider;
+    if (this.demo) return 'Демонстрационный доступ к Plus';
     if (provider === 'admin') return 'Тестовый доступ команды Homie';
     if (provider === 'rustore') return 'Подписка RuStore';
     if (provider === 'google_play') return 'Подписка Google Play';
@@ -564,9 +520,6 @@ export class App implements OnDestroy, OnInit {
     return `${count} участника ведут общий холодильник и список покупок.`;
   });
   protected readonly hasNotifications = computed(() => this.notifications().length > 0);
-  protected readonly onboardingIsNotificationStep = computed(
-    () => this.onboardingStep().kind === 'notifications',
-  );
   protected readonly pushSupported = computed(() => this.browserSupportsPush());
   protected readonly notificationStatusText = computed(() => {
     if (this.isIosDevice() && !this.isStandaloneWebApp()) {
@@ -690,6 +643,10 @@ export class App implements OnDestroy, OnInit {
       capture: true,
       passive: true,
     });
+    if (this.demo) {
+      void this.initializeDemo();
+      return;
+    }
     if (sessionStorage.getItem('eat-it.delete-account.after-oauth') === 'true') {
       sessionStorage.removeItem('eat-it.delete-account.after-oauth');
       window.location.replace('/?delete-account=1');
@@ -810,31 +767,120 @@ export class App implements OnDestroy, OnInit {
     this.startRealtimeRefresh();
   }
 
-  protected nextOnboardingStep(): void {
-    const nextIndex = this.onboardingStepIndex() + 1;
-    if (nextIndex >= this.onboardingSteps.length) {
+  private async initializeDemo(): Promise<void> {
+    const { user } = await firstValueFrom(this.api.me());
+    this.currentUser.set(user);
+    await this.loadState();
+    await this.refreshRecipeMatches();
+    this.recipes.update(recipes => recipes.map(recipe => ({
+      ...recipe, liked: demoLikes.includes(recipe.id),
+    })));
+  }
+
+  protected resetDemo(): void {
+    if (this.demo) window.location.reload();
+  }
+
+  protected startLesson(id: Lesson): void {
+    if (id === 'dinner') {
+      if (!this.demo) return;
+      const pasta = this.recipes().find(r => r.id === dinnerId);
+      if (pasta?.missedIngredients?.join() !== 'Сливки') {
+        this.showToast('Для этого урока сбросьте демо, чтобы вернуть исходные запасы.');
+        return;
+      }
+      this.demoInvite.set(false);
+      this.dinnerComplete.set(false);
+      this.changePickSettings();
+      this.pickSource.set('all');
+      this.pickMealType.set('dinner');
+      this.pickMode.set('available');
+      this.clearShoppingFilters();
+      this.setShoppingFilter('all');
+    }
+    this.dismissHint();
+    this.direction = 1;
+    this.lesson.set(id);
+    this.onboardingSteps.set(tours[id].filter(step => {
+      if (step.target === 'item') return this.visibleFridgeItems().length > 0;
+      if (step.target === 'plan') return this.hasPlus();
+      if (step.target === 'check' || step.target === 'move') return this.visibleShoppingItems().length > 0;
+      return true;
+    }));
+    this.onboardingOpen.set(true);
+    this.showStep(0);
+  }
+
+  private showStep(index: number): void {
+    const step = this.onboardingSteps()[index];
+    if (!step) {
       this.finishOnboarding();
       return;
     }
+    this.onboardingStepIndex.set(index);
+    this.profileSection.set('menu');
+    if (this.activeTab() !== step.tab) this.setTab(step.tab);
+    if (this.lesson() === 'dinner') {
+      this.activeRecipe.set(null);
+      if (step.target === 'roll') this.pickMode.set('almost');
+      if (step.target === 'missing') {
+        const pasta = this.recipes().find(r => r.id === dinnerId);
+        if (pasta) void this.openRecipe(pasta);
+      }
+    }
+  }
 
-    this.onboardingStepIndex.set(nextIndex);
-    this.activeTab.set(this.onboardingSteps[nextIndex].tab);
+  protected nextOnboardingStep(): void {
+    this.direction = 1;
+    const step = this.onboardingStep();
+    if (this.lesson() === 'dinner' && step.target === 'missing' && !this.hasDemoCream()) {
+      this.finishOnboarding();
+      return;
+    }
+    if (step.target === 'cream') {
+      this.dinnerComplete.set(true);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    this.showStep(this.onboardingStepIndex() + 1);
   }
 
   protected previousOnboardingStep(): void {
-    const previousIndex = Math.max(0, this.onboardingStepIndex() - 1);
-    this.onboardingStepIndex.set(previousIndex);
-    this.activeTab.set(this.onboardingSteps[previousIndex].tab);
+    this.direction = -1;
+    this.showStep(Math.max(0, this.onboardingStepIndex() - 1));
   }
 
-  protected skipOnboarding(): void {
-    this.finishOnboarding();
+  protected isDemoCream(item: ShoppingItem): boolean {
+    return this.demo && !item.checked && this.normalizeSearch(item.name) === 'сливки';
   }
 
-  protected restartOnboarding(): void {
-    this.onboardingStepIndex.set(0);
-    this.activeTab.set(this.onboardingSteps[0].tab);
-    this.onboardingOpen.set(true);
+  private hasDemoCream(): boolean {
+    return this.shoppingItems().some(item => this.isDemoCream(item));
+  }
+
+  protected skipMissingStep(): void {
+    const index = this.onboardingStepIndex();
+    if (this.lesson() === 'dinner') {
+      this.finishOnboarding();
+      return;
+    }
+    this.showStep(index + this.direction);
+  }
+
+  protected dismissHint(): void {
+    const tab = this.hint();
+    const user = this.currentUser();
+    if (tab && user) {
+      if (!this.demo) localStorage.setItem(this.onboardingKey(user.id) + '.' + tab, 'true');
+    }
+    this.hint.set(null);
+  }
+
+  private offerHint(tab: TabId): void {
+    if (this.hint() === tab) return;
+    this.dismissHint();
+    const user = this.currentUser();
+    if (!user || this.onboardingOpen() || this.demo) return;
+    if (!localStorage.getItem(this.onboardingKey(user.id) + '.' + tab)) this.hint.set(tab);
   }
 
   protected async logout(): Promise<void> {
@@ -862,6 +908,7 @@ export class App implements OnDestroy, OnInit {
   }
 
   protected setTab(tab: TabId): void {
+    this.offerHint(tab);
     this.activeTab.set(tab);
     if (tab !== 'profile') {
       this.profileSection.set('menu');
@@ -1274,12 +1321,6 @@ export class App implements OnDestroy, OnInit {
     }
   }
 
-  protected async enableNotificationsFromOnboarding(): Promise<void> {
-    if (this.notificationsEnabled() || (await this.enablePushNotifications())) {
-      this.finishOnboarding();
-    }
-  }
-
   protected toggleRecipeLike(id: string): void {
     this.recipes.update((recipes) =>
       recipes.map((recipe) => (recipe.id === id ? { ...recipe, liked: !recipe.liked } : recipe)),
@@ -1325,7 +1366,10 @@ export class App implements OnDestroy, OnInit {
       );
       return;
     }
-    const recipe = pickRecipe(this.pickCandidates(), this.previousRandomRecipeId);
+    const guided = this.onboardingOpen() && this.lesson() === 'dinner';
+    const recipe = guided
+      ? this.pickCandidates().find(candidate => candidate.id === dinnerId)
+      : pickRecipe(this.pickCandidates(), this.previousRandomRecipeId);
     this.randomRecipeId.set(null);
     if (!recipe) {
       this.randomBusy.set(false);
@@ -1343,7 +1387,8 @@ export class App implements OnDestroy, OnInit {
         } else {
           this.randomRecipeId.set(recipe.id);
           this.previousRandomRecipeId = recipe.id;
-          this.showRandomResult();
+          if (guided && this.onboardingOpen()) this.nextOnboardingStep();
+          else this.showRandomResult();
         }
         this.randomRolling.set(false);
         this.randomBusy.set(false);
@@ -1393,7 +1438,7 @@ export class App implements OnDestroy, OnInit {
       mealTypes: [...(recipe?.mealTypes ?? [])],
       title: recipe?.title ?? '',
       description: recipe?.description ?? '',
-      imageUrl: recipe?.image ?? '',
+      imageUrl: this.demo ? '' : recipe?.image ?? '',
       ingredients: (
         recipe?.ingredients ?? [
           ...(recipe?.usedIngredients ?? []),
@@ -1565,6 +1610,7 @@ export class App implements OnDestroy, OnInit {
         const existingIds = new Set(items.map((item) => item.id));
         return [...result.items.filter((item) => !existingIds.has(item.id)), ...items];
       });
+      if (this.onboardingOpen() && this.lesson() === 'dinner') this.nextOnboardingStep();
       this.showToast(
         result.addedCount > 0
           ? `Добавлено в покупки: ${result.addedCount}`
@@ -1590,6 +1636,7 @@ export class App implements OnDestroy, OnInit {
   }
 
   protected setProfileSection(section: ProfileSection): void {
+    this.dismissHint();
     this.profileSection.set(section);
   }
 
@@ -1604,10 +1651,12 @@ export class App implements OnDestroy, OnInit {
   }
 
   protected defaultRecipeImage(): string {
+    if (this.demo) return '/demo-plate.svg';
     return 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?auto=format&fit=crop&w=800&q=80';
   }
 
   protected recipeImage(title?: string | null, image?: string | null): string {
+    if (this.demo) return image?.startsWith('/demo-plate.svg#') ? image : this.defaultRecipeImage();
     if (image) {
       return image;
     }
@@ -2140,7 +2189,7 @@ export class App implements OnDestroy, OnInit {
     const nextIds = Array.from(new Set([...this.clearedNotificationIds(), ...ids]));
     this.clearedNotificationIds.set(nextIds);
     const userId = this.currentUser()?.id;
-    if (userId) {
+    if (userId && !this.demo) {
       localStorage.setItem(
         `${STORAGE_KEYS.clearedNotifications}.${userId}`,
         JSON.stringify(nextIds),
@@ -2934,18 +2983,14 @@ export class App implements OnDestroy, OnInit {
     this.authError.set('');
     this.authMode.set('login');
     this.resetPasswordFields();
+    this.hint.set(null);
     this.onboardingOpen.set(false);
     this.onboardingStepIndex.set(0);
     this.activeTab.set('fridge');
   }
 
   private openOnboardingIfNeeded(user: AuthUser): void {
-    if (localStorage.getItem(this.onboardingKey(user.id)) === 'true') {
-      return;
-    }
-    this.onboardingStepIndex.set(0);
-    this.activeTab.set(this.onboardingSteps[0].tab);
-    this.onboardingOpen.set(true);
+    if (localStorage.getItem(this.onboardingKey(user.id)) !== 'true') this.startLesson('intro');
   }
 
   private browserSupportsPush(): boolean {
@@ -3098,12 +3143,16 @@ export class App implements OnDestroy, OnInit {
     return bytes.buffer;
   }
 
-  private finishOnboarding(): void {
+  protected finishOnboarding(): void {
     const user = this.currentUser();
-    if (user) {
+    this.onboardingOpen.set(false);
+    if (this.lesson() === 'dinner') {
+      this.cancelRecipeRoll();
+      this.activeRecipe.set(null);
+    }
+    if (user && !this.demo && this.lesson() === 'intro') {
       localStorage.setItem(this.onboardingKey(user.id), 'true');
     }
-    this.onboardingOpen.set(false);
   }
 
   private onboardingKey(userId: string): string {
@@ -3222,6 +3271,7 @@ export class App implements OnDestroy, OnInit {
   }
 
   private load<T>(key: string, fallback: T): T {
+    if (this.demo) return fallback;
     const raw = localStorage.getItem(key);
     if (!raw) {
       return fallback;
@@ -3255,7 +3305,7 @@ export class App implements OnDestroy, OnInit {
 
   private persistRecipes(): void {
     const userId = this.currentUser()?.id;
-    if (userId)
+    if (userId && !this.demo)
       localStorage.setItem(`${STORAGE_KEYS.recipes}.${userId}`, JSON.stringify(this.recipes()));
   }
 

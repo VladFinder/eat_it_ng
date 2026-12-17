@@ -121,6 +121,42 @@ describe('App', () => {
     }).compileComponents();
   });
 
+  it('completes the intro on an empty account without needing push permissions', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const key = 'eat-it.onboarding.completed.new-home';
+    app['currentUser'].set({
+      id: 'new-home',
+      displayName: 'Анна',
+      email: 'anna@example.test',
+      householdId: 'home',
+      authProvider: 'password',
+    });
+    app['pushPermission'].set('denied');
+    const requestPush = vi.spyOn(
+      app as unknown as { enablePushNotifications: () => Promise<boolean> },
+      'enablePushNotifications',
+    );
+    try {
+      app['startLesson']('intro');
+      expect(app['onboardingSteps']().some(step => step.target === 'item')).toBe(false);
+      for (const step of app['onboardingSteps']()) {
+        expect(app['activeTab']()).toBe(step.tab);
+        app['nextOnboardingStep']();
+      }
+      expect(app['onboardingOpen']()).toBe(false);
+      expect(localStorage.getItem(key)).toBe('true');
+      expect(requestPush).not.toHaveBeenCalled();
+      expect(apiService.createFridgeItem).not.toHaveBeenCalled();
+      expect(apiService.createShoppingItem).not.toHaveBeenCalled();
+      expect(apiService.addRecipeIngredientsToShopping).not.toHaveBeenCalled();
+    } finally {
+      localStorage.removeItem(key);
+      requestPush.mockRestore();
+      fixture.destroy();
+    }
+  });
+
   it('rejects mismatched passwords before submitting registration', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

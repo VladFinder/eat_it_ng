@@ -2010,143 +2010,6 @@ a.secondary-action {
   --icon-size: 22px;
 }
 
-.onboarding-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: end center;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
-    calc(12px + env(safe-area-inset-bottom, 0px));
-}
-
-.onboarding-scrim {
-  position: absolute;
-  inset: 0;
-  background: rgba(28, 26, 20, 0.48);
-  backdrop-filter: blur(3px);
-  animation: fade-in 200ms ease-out both;
-}
-
-.onboarding-card {
-  position: relative;
-  display: grid;
-  gap: 14px;
-  width: min(100%, 400px);
-  max-height: calc(
-    100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
-  );
-  overflow: auto;
-  overscroll-behavior: contain;
-  animation: sheet-in 320ms var(--motion-ease) both;
-  border: 1px solid var(--border);
-  border-radius: 28px;
-  background: var(--surface);
-  box-shadow: 0 30px 80px rgba(28, 26, 20, 0.28);
-  padding: 20px;
-}
-
-.onboarding-progress {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 6px;
-}
-
-.onboarding-progress span {
-  height: 6px;
-  border-radius: 999px;
-  background: #e4d8c8;
-  transition: background-color 200ms ease;
-}
-
-.onboarding-progress span.active {
-  background: var(--primary);
-}
-
-.onboarding-preview {
-  display: grid;
-  gap: 8px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
-  padding: 12px;
-}
-
-.onboarding-notification-list {
-  display: grid;
-  gap: 10px;
-}
-
-.onboarding-notification-list > div {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-}
-
-.onboarding-notification-list > div > span {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 20px;
-  font-weight: 900;
-}
-
-.onboarding-notification-list p {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-}
-
-.onboarding-notification-list small {
-  color: var(--muted);
-}
-
-.preview-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 42px;
-}
-
-.preview-swipe {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  border-radius: 14px;
-  background: linear-gradient(90deg, var(--danger-soft), var(--surface) 32%, var(--primary-soft));
-  padding: 0 12px;
-  color: var(--primary);
-}
-
-.preview-swipe span:first-child {
-  color: var(--danger);
-}
-
-.preview-choice,
-.onboarding-actions {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-}
-
-.preview-choice button {
-  min-height: 42px;
-  border: 0;
-  border-radius: 14px;
-  background: #efe6d9;
-  color: var(--text);
-  font-weight: 800;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -3153,7 +3016,12 @@ a.secondary-action {
   }
 }
 
-body:has(.notification-backdrop, .onboarding-layer, .barcode-dialog[open]) {
+// Keep spotlight measurements stable while a new tab or sheet appears.
+body:has(app-tour) :is(.screen, .ticket-dialog, .fridge-swipe-shell, .shopping-row, .profile-menu button) {
+  animation: none;
+}
+
+body:has(.notification-backdrop, app-tour, .barcode-dialog[open]) {
   overflow: hidden;
 }
 
@@ -3949,12 +3817,6 @@ body:has(.random-result-dialog[open]) {
 .random-missing {
   font-size: 13px;
 }
-.preview-dice {
-  color: var(--primary);
-  font-size: 48px;
-  text-align: center;
-}
-
 @keyframes recipe-reveal {
   from {
     opacity: 0;

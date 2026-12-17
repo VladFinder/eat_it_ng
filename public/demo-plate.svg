@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+  <defs>
+    <pattern id="cloth" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#e8edda"/>
+      <path d="M0 8H32M8 0V32" stroke="#afc8ad" opacity=".46" stroke-width="12"/>
+    </pattern>
+    <g id="leaf"><path d="M0 0Q-25-38 24-52Q42-11 0 0" fill="#337955"/><path d="M0 0L18-40" stroke="#99bd6c" stroke-width="3"/></g>
+    <g id="tomato"><circle r="20" fill="#cb4733"/><circle r="16" fill="#f46b45"/><path d="M-9-7L8 6M6-10L-7 8" stroke="#ffd689" stroke-linecap="round" stroke-width="5"/></g>
+  </defs>
+  <path fill="url(#cloth)" d="M0 0h480v320H0z"/>
+  <circle cx="245" cy="171" r="145" fill="#61806a" opacity=".3"/>
+  <circle cx="240" cy="158" r="145" fill="#fffdf5"/>
+  <circle cx="240" cy="158" r="114" stroke="#e3dfd0" stroke-width="4" fill="#f8ebce"/>
+  <style>
+    .dish {display:none}
+    .dish:target {display:inline}
+    .dish:target ~ #pasta {display:none}
+  </style>
+  <g class="dish" id="greens">
+    <circle cx="240" cy="158" r="109" fill="#b7d681"/>
+    <g fill="#d6e8a5" stroke="#629555" stroke-width="6">
+      <circle cx="210" cy="90" r="26"/><circle cx="164" cy="151" r="26"/>
+      <circle cx="237" cy="212" r="28"/><circle cx="308" cy="165" r="27"/>
+    </g>
+    <use href="#tomato" x="189" y="205"/><use href="#tomato" x="285" y="94"/>
+    <use href="#tomato" x="223" y="141"/><use href="#tomato" x="292" y="224"/>
+    <use href="#leaf" transform="translate(252 153) rotate(154)"/>
+    <use href="#leaf" transform="translate(240 160) rotate(20)"/>
+  </g>
+  <g class="dish" id="egg">
+    <path fill="#fffef3" stroke="#ebd598" stroke-width="3" d="M167 198C96 129 225 38 270 81S395 179 282 222Q175 267 167 198"/>
+    <circle cx="236" cy="148" r="43" fill="#f7a72b"/>
+    <path d="M208 147Q211 123 234 121" stroke="#ffdd71" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <use href="#tomato" x="292" y="196"/><use href="#tomato" x="297" y="142"/>
+    <use href="#leaf" transform="translate(222 196) rotate(-92) scale(.8)"/>
+  </g>
+  <g class="dish" id="soup">
+    <circle cx="240" cy="158" r="109" fill="#ee844d"/>
+    <path d="M167 158C180 60 344 79 315 179S150 218 219 150Q247 120 269 162" fill="none" stroke="#fff2d4" stroke-width="9" stroke-linecap="round"/>
+    <use href="#leaf" transform="translate(244 165) rotate(-58) scale(.8)"/>
+    <use href="#leaf" transform="translate(245 167) rotate(35) scale(.9)"/>
+  </g>
+  <g class="dish" id="fruit">
+    <circle cx="240" cy="158" r="107" fill="#fff9ee"/>
+    <g fill="#f3c979" stroke="#b87838" stroke-width="3">
+      <circle cx="240" cy="163" r="86"/><circle cx="231" cy="154" r="81"/><circle cx="238" cy="141" r="77"/>
+    </g>
+    <g fill="#664975"><circle cx="211" cy="136" r="14"/><circle cx="238" cy="154" r="15"/><circle cx="221" cy="175" r="11"/><circle cx="262" cy="128" r="13"/></g>
+    <use href="#leaf" transform="translate(227 138) rotate(-18) scale(.7)"/>
+  </g>
+  <g id="pasta">
+  <g fill="none" stroke-width="10" stroke-linecap="round">
+    <path stroke="#eca545" d="M159 112q108-100 161 42t-120 85q-90-37-22-106t104-8q69 80-4 90t-71-54t60-27q38 44-11 55"/>
+    <path stroke="#ffce67" d="M148 169q-7-69 105-88t67 101q-46 121-128 32t35-112q95-8 62 81t-98-4q-3-46 38-19t42 15"/>
+  </g>
+  <use href="#tomato" x="176" y="140"/><use href="#tomato" x="292" y="104"/><use href="#tomato" x="272" y="227"/>
+  <use href="#leaf" transform="translate(245 156) rotate(-64)"/><use href="#leaf" transform="translate(241 157) rotate(36)"/>
+  <use href="#leaf" transform="translate(239 156) rotate(192) scale(.8)"/>
+  </g>
+  <use href="#leaf" transform="translate(38 250) rotate(12)"/><use href="#tomato" x="423" y="72"/>
+</svg>

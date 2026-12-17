@@ -1,12 +1,14 @@
-<app-live-update />
-<div [attr.inert]="liveUpdate.phase() !== 'idle' ? '' : null">
+@if (!demo) { <app-live-update /> }
+<div [attr.inert]="!demo && liveUpdate.phase() !== 'idle' ? '' : null">
 @if (barcodeTarget(); as target) {
-  @if (currentUser()) {
+  @if (!demo && currentUser()) {
     <app-barcode-add [initialTarget]="target" [initialCategory]="target === 'fridge' ? activeCategory() : newShoppingItem.category"
       (closed)="barcodeTarget.set(null)" (added)="acceptBarcodeAddition($event)" />
   }
 }
-@if (!currentUser()) {
+@if (demo && !currentUser()) {
+  <main class="auth-shell" role="status">Открываем демо…</main>
+} @else if (!currentUser()) {
   <main class="auth-shell">
     <section class="auth-card">
       <div>
@@ -143,6 +145,9 @@
             }
           </div>
         }
+        @if (!accountDeletionPage && !devMode()) {
+          <a class="demo-link" [href]="demoUrl">Попробовать без входа <span>→</span></a>
+        }
       }
     </section>
   </main>
@@ -168,6 +173,28 @@
 } @else {
   <main class="shell" [class.dev-shell]="devMode()">
     @if (!devMode()) {
+      @if (demo) {
+        <div class="demo-bar">
+          <strong>Демо · Plus</strong>
+          <button type="button" (click)="resetDemo()">Сбросить</button>
+          <a href="/">Выйти</a>
+        </div>
+        @if (demoInvite() && activeTab() === 'fridge' && !onboardingOpen()) {
+          <section class="demo-welcome">
+            <button class="dismiss" aria-label="Скрыть приглашение" (click)="demoInvite.set(false)">×</button>
+            <h2>Что на ужин?</h2>
+            <p>Подберите блюдо из запасов Анны и Алексея или осмотритесь сами. После обновления страницы изменения исчезнут.</p>
+            <button type="button" class="primary-action" [disabled]="loading()" (click)="startLesson('dinner')">Подобрать ужин за минуту →</button>
+          </section>
+        } @else if (dinnerComplete() && activeTab() === 'shopping' && !onboardingOpen()) {
+          <section class="demo-welcome">
+            <button class="dismiss" aria-label="Скрыть предложение" (click)="dinnerComplete.set(false)">×</button>
+            <h2>Теперь ваш дом</h2>
+            <p>Попробуйте другие разделы или зарегистрируйтесь. Данные из демо не перенесутся.</p>
+            <a href="/?register" class="demo-link">Создать свой дом →</a>
+          </section>
+        }
+      }
       <section class="topbar" aria-label="Сводка Homie">
         <div>
           <p class="eyebrow">Homie</p>
@@ -194,6 +221,12 @@
       </section>
     }
 
+    @if (hint(); as tab) {
+      <div class="lesson-hint">
+        <button (click)="startLesson(tab)"><app-icon name="help" /> Как работает раздел?</button>
+        <button (click)="dismissHint()" aria-label="Скрыть подсказку">×</button>
+      </div>
+    }
     @if (!devMode() && notificationsOpen()) {
       <button
         animate.leave="overlay-out"
@@ -503,15 +536,17 @@
                 rows="2"
               ></textarea>
             </label>
-            <label
-              >Ссылка на изображение <small>Необязательно</small
-              ><input
-                name="recipe-image"
-                type="url"
-                [(ngModel)]="recipeForm.imageUrl"
-                maxlength="1000"
-                placeholder="https://…"
-            /></label>
+            @if (!demo) {
+              <label
+                >Ссылка на изображение <small>Необязательно</small
+                ><input
+                  name="recipe-image"
+                  type="url"
+                  [(ngModel)]="recipeForm.imageUrl"
+                  maxlength="1000"
+                  placeholder="https://…"
+              /></label>
+            }
             @if (recipeEditorError()) {
               <p class="form-error" role="alert">{{ recipeEditorError() }}</p>
             }
@@ -595,7 +630,7 @@
           </button>
           @if (activeRecipe()?.missedIngredients?.length) {
             <button
-              class="primary-action"
+              data-tour="missing" class="primary-action"
               type="button"
               [disabled]="saving()"
               (click)="
@@ -1753,7 +1788,7 @@
     @if (!devMode() && activeTab() === 'fridge') {
       <section class="screen">
         <div class="fridge-toolbar">
-          <div class="section-switcher" role="group" aria-label="Раздел хранения">
+          <div data-tour="categories" class="section-switcher" role="group" aria-label="Раздел хранения">
             <span class="visually-hidden">Раздел хранения</span>
             <button
               type="button"
@@ -1778,7 +1813,7 @@
             </button>
           </div>
           <button
-            class="primary-action add-shortcut"
+            data-tour="add" class="primary-action add-shortcut"
             type="button"
             (click)="openFridgeAdd()"
             aria-label="Добавить"
@@ -1787,8 +1822,8 @@
           </button>
         </div>
 
-        <button class="secondary-action action-with-icon" type="button" [disabled]="saving() || loading()" (click)="barcodeTarget.set('fridge')">
-          <app-icon name="barcode" /> Добавить по штрихкоду
+        <button class="secondary-action action-with-icon" type="button" data-tour="barcode" [disabled]="saving() || loading() || demo" (click)="barcodeTarget.set('fridge')">
+          <app-icon name="barcode" /> {{ demo ? 'Штрихкод · после входа' : 'Добавить по штрихкоду' }}
         </button>
         <div class="inventory-tools" aria-label="Поиск, фильтры и сортировка запасов">
           <label class="search-field inventory-search">
@@ -1897,7 +1932,7 @@
             <div class="list fridge-list">
               @for (item of expiringSoonItems(); track item.id) {
                 <div
-                  class="fridge-swipe-shell"
+                  class="fridge-swipe-shell" data-tour="item"
                   [class.swipe-shopping]="swipeAction(item.id) === 'shopping'"
                   [class.swipe-delete]="swipeAction(item.id) === 'delete'"
                   [attr.aria-busy]="committingSwipe()?.id === item.id"
@@ -1949,7 +1984,7 @@
             <div class="list fridge-list">
               @for (item of stableFridgeItems(); track item.id) {
                 <div
-                  class="fridge-swipe-shell"
+                  class="fridge-swipe-shell" data-tour="item"
                   [class.swipe-shopping]="swipeAction(item.id) === 'shopping'"
                   [class.swipe-delete]="swipeAction(item.id) === 'delete'"
                   [attr.aria-busy]="committingSwipe()?.id === item.id"
@@ -2000,7 +2035,7 @@
           <div>
             <h2>Что нужно купить?</h2>
           </div>
-          <form class="shopping-form" (ngSubmit)="addShoppingItem()">
+          <form data-tour="shopping" class="shopping-form" (ngSubmit)="addShoppingItem()">
             <input
               name="shopping-name"
               [(ngModel)]="newShoppingItem.name"
@@ -2008,8 +2043,8 @@
             />
             <button class="primary-action shopping-submit" type="submit">Добавить</button>
           </form>
-          <button class="secondary-action action-with-icon" type="button" [disabled]="saving() || loading()" (click)="barcodeTarget.set('shopping')">
-            <app-icon name="barcode" /> Добавить по штрихкоду
+          <button class="secondary-action action-with-icon" type="button" data-tour="barcode" [disabled]="saving() || loading() || demo" (click)="barcodeTarget.set('shopping')">
+            <app-icon name="barcode" /> {{ demo ? 'Штрихкод · после входа' : 'Добавить по штрихкоду' }}
           </button>
           <div class="shopping-details">
             <input
@@ -2122,8 +2157,8 @@
         } @else {
           <div class="list">
             @for (item of visibleShoppingItems(); track item.id) {
-              <article class="shopping-row" [class.done]="item.checked">
-                <button class="check-button" type="button" [attr.aria-label]="(item.checked ? 'Снять отметку: ' : 'Отметить покупку: ') + item.name" [attr.aria-pressed]="item.checked" (click)="toggleShoppingItem(item)">
+              <article class="shopping-row" [attr.data-tour]="isDemoCream(item) ? 'cream' : null" [class.done]="item.checked">
+                <button data-tour="check" class="check-button" type="button" [attr.aria-label]="(item.checked ? 'Снять отметку: ' : 'Отметить покупку: ') + item.name" [attr.aria-pressed]="item.checked" (click)="toggleShoppingItem(item)">
                   @if (item.checked) {
                     <app-icon name="check" />
                   }
@@ -2135,7 +2170,7 @@
                     {{ categoryLabel(item.category) }}
                   </p>
                   @if (item.checked) {
-                    <button class="move-button" type="button" (click)="moveShoppingToFridge(item)">
+                    <button data-tour="move" class="move-button" type="button" (click)="moveShoppingToFridge(item)">
                       В раздел «{{ categoryLabel(item.category) }}»
                     </button>
                   }
@@ -2209,7 +2244,7 @@
             </p>
           </div>
           <button
-            class="primary-action roll-button"
+            data-tour="roll" class="primary-action roll-button"
             type="button"
             [disabled]="randomBusy() || saving()"
             (click)="randomizeRecipe()"
@@ -2233,7 +2268,7 @@
           <label class="picker-select"
             >Что готовим
             <select
-              name="pick-meal-type"
+              data-tour="meal" name="pick-meal-type"
               [ngModel]="pickMealType()"
               (ngModelChange)="pickMealType.set($event); changePickSettings()"
             >
@@ -2256,7 +2291,7 @@
             </button>
             <button
               type="button"
-              [class.active]="pickMode() === 'almost'"
+              data-tour="almost" [class.active]="pickMode() === 'almost'"
               [attr.aria-pressed]="pickMode() === 'almost'"
               (click)="pickMode.set('almost'); changePickSettings()"
             >
@@ -2294,7 +2329,7 @@
           <label class="picker-select"
             >Откуда выбираем
             <select
-              name="pick-source"
+              data-tour="source" name="pick-source"
               [ngModel]="pickSource()"
               (ngModelChange)="pickSource.set($event); changePickSettings()"
             >
@@ -2398,7 +2433,7 @@
       <section class="screen">
         <p class="catalog-intro">Ищите новые вкусы или просто листайте рецепты</p>
         <button
-          class="secondary-action create-recipe-button action-with-icon"
+          data-tour="create" class="secondary-action create-recipe-button action-with-icon"
           type="button"
           (click)="openRecipeEditor()"
         >
@@ -2407,7 +2442,7 @@
         <label class="search-field">
           <app-icon class="search-icon" name="search" />
           <input
-            name="recipe-search"
+            data-tour="search" name="recipe-search"
             [ngModel]="recipeSearch()"
             (ngModelChange)="setRecipeSearch($event)"
             placeholder="Что хочется приготовить?"
@@ -2417,7 +2452,7 @@
           />
         </label>
 
-        <div class="filter-pills" role="tablist" aria-label="Рецепты">
+        <div data-tour="filters" class="filter-pills" role="tablist" aria-label="Рецепты">
           <button
             type="button"
             [class.active]="activeRecipeTab() === 'all'"
@@ -2452,9 +2487,10 @@
           <button
             class="secondary-action"
             type="button"
-            (click)="activeRecipeTab.set(activeRecipeTab() === 'planned' ? 'all' : 'planned')"
+            data-tour="plan" (click)="activeRecipeTab.set(activeRecipeTab() === 'planned' ? 'all' : 'planned')"
           >
             {{ activeRecipeTab() === 'planned' ? 'Вернуться к рецептам' : 'Недельное меню' }}
+            @if (demo) { <span class="plan-badge">Plus</span> }
           </button>
         }
         @if (activeRecipeTab() === 'available') {
@@ -2642,7 +2678,7 @@
         </div>
 
         @if (profileSection() === 'menu') {
-          <button class="plus-teaser" type="button" (click)="setProfileSection('subscription')">
+          <button data-tour="plus" class="plus-teaser" type="button" (click)="setProfileSection('subscription')">
             <span class="plus-teaser-icon"><app-icon name="star" [filled]="true" /></span>
             <span class="plus-teaser-copy">
               <span class="plus-teaser-title">
@@ -2658,31 +2694,33 @@
           </button>
 
           <div class="profile-menu">
-            <button type="button" (click)="setProfileSection('household')">
+            <button type="button" data-tour="household" (click)="setProfileSection('household')">
               <app-icon name="home" />
               Дом и участники
               <app-icon class="row-chevron" name="chevron" />
             </button>
-            <button type="button" (click)="setProfileSection('notifications')">
+            <button type="button" data-tour="notifications" (click)="setProfileSection('notifications')">
               <app-icon name="bell" />
               Уведомления
               <app-icon class="row-chevron" name="chevron" />
             </button>
-            <button type="button" (click)="restartOnboarding()">
+            <button type="button" (click)="setProfileSection('help')">
               <app-icon name="help" />
-              Как пользоваться
+              Помощь и обучение
               <app-icon class="row-chevron" name="chevron" />
             </button>
-            <button type="button" (click)="setProfileSection('support')">
-              <app-icon name="mail" />
-              Поддержка
-              <app-icon class="row-chevron" name="chevron" />
-            </button>
-            <button type="button" (click)="setProfileSection('feedback')">
-              <app-icon name="feedback" />
-              Обратная связь
-              <app-icon class="row-chevron" name="chevron" />
-            </button>
+            @if (!demo) {
+              <button type="button" (click)="setProfileSection('support')">
+                <app-icon name="mail" />
+                Поддержка
+                <app-icon class="row-chevron" name="chevron" />
+              </button>
+              <button type="button" (click)="setProfileSection('feedback')">
+                <app-icon name="feedback" />
+                Обратная связь
+                <app-icon class="row-chevron" name="chevron" />
+              </button>
+            }
             <button type="button" (click)="setProfileSection('about')">
               <app-icon name="info" />
               О приложении
@@ -2695,16 +2733,42 @@
                 <app-icon class="row-chevron" name="chevron" />
               </button>
             }
-            <button type="button" (click)="logout()">
-              <app-icon name="logout" />
-              Выйти
-              <app-icon class="row-chevron" name="chevron" />
+            @if (!demo) {
+              <button type="button" (click)="logout()">
+                <app-icon name="logout" />
+                Выйти
+                <app-icon class="row-chevron" name="chevron" />
+              </button>
+              <button class="danger-menu-item" type="button" (click)="deleteAccount()">
+                <app-icon name="close" />
+                Удалить аккаунт
+                <app-icon class="row-chevron" name="chevron" />
+              </button>
+            } @else { <button type="button" (click)="resetDemo()">Начать демо заново</button> }
+          </div>
+        }
+
+        @if (demo && profileSection() === 'menu') {
+          <section class="demo-welcome">
+            <h2>Создайте свой дом</h2>
+            <p>После регистрации можно приглашать близких и обращаться в поддержку. Данные демо не перенесутся.</p>
+            <a class="demo-link" href="/?register">Зарегистрироваться →</a>
+          </section>
+        }
+        @if (profileSection() === 'help') {
+          <div class="subscreen-head">
+            <button class="back-button" type="button" aria-label="Назад в профиль" (click)="setProfileSection('menu')">
+              <app-icon name="back" />
             </button>
-            <button class="danger-menu-item" type="button" (click)="deleteAccount()">
-              <app-icon name="close" />
-              Удалить аккаунт
-              <app-icon class="row-chevron" name="chevron" />
-            </button>
+            <h2>Помощь и обучение</h2>
+          </div>
+          <div class="profile-menu">
+            @for (item of lessons; track item.id) {
+              <button type="button" (click)="startLesson(item.id)">
+                <app-icon name="help" /> {{ item.title }}
+                <app-icon class="row-chevron" name="chevron" />
+              </button>
+            }
           </div>
         }
 
@@ -2926,24 +2990,26 @@
             </div>
           </div>
           <div class="panel settings-panel">
-            <button
-              class="setting-row"
-              type="button"
-              (click)="toggleNotificationsEnabled()"
-              [disabled]="pushBusy()"
-            >
-              <div>
-                <strong>Push-уведомления</strong>
-                <p>{{ notificationStatusText() }}</p>
-              </div>
-              <span class="toggle" [class.active]="notificationsEnabled()">
-                <i></i>
-              </span>
-            </button>
-            <p class="settings-hint">
-              На iPhone уведомления доступны для Homie, добавленного на экран «Домой». Разрешение
-              запрашивается только после нажатия на переключатель.
-            </p>
+            @if (!demo) {
+              <button
+                class="setting-row"
+                type="button"
+                (click)="toggleNotificationsEnabled()"
+                [disabled]="pushBusy()"
+              >
+                <div>
+                  <strong>Push-уведомления</strong>
+                  <p>{{ notificationStatusText() }}</p>
+                </div>
+                <span class="toggle" [class.active]="notificationsEnabled()">
+                  <i></i>
+                </span>
+              </button>
+              <p class="settings-hint">
+                На iPhone уведомления доступны для Homie, добавленного на экран «Домой». Разрешение
+                запрашивается только после нажатия на переключатель.
+              </p>
+            } @else { <p class="settings-hint">В демо можно менять настройки. Уведомления на устройство не отправляются.</p> }
             <button
               class="setting-row"
               type="button"
@@ -3101,22 +3167,24 @@
               }
             </div>
 
-            <form class="inline-form" (ngSubmit)="addGroupMember()">
-              <input
-                name="member-email"
-                [ngModel]="memberEmail()"
-                (ngModelChange)="memberEmail.set($event)"
-                placeholder="email участника"
-                type="email"
-              />
-              <button class="primary-action" type="submit" [disabled]="saving()">Добавить</button>
-            </form>
-            @if (groupMembers().length > 1) {
-              <p>При выходе общие продукты, покупки и рецепты останутся в этом доме.</p>
-              <button class="danger-action" type="button" [disabled]="saving()" (click)="leaveHousehold()">
-                Выйти из дома
-              </button>
-            }
+            @if (!demo) {
+              <form class="inline-form" (ngSubmit)="addGroupMember()">
+                <input
+                  name="member-email"
+                  [ngModel]="memberEmail()"
+                  (ngModelChange)="memberEmail.set($event)"
+                  placeholder="email участника"
+                  type="email"
+                />
+                <button class="primary-action" type="submit" [disabled]="saving()">Добавить</button>
+              </form>
+              @if (groupMembers().length > 1) {
+                <p>При выходе общие продукты, покупки и рецепты останутся в этом доме.</p>
+                <button class="danger-action" type="button" [disabled]="saving()" (click)="leaveHousehold()">
+                  Выйти из дома
+                </button>
+              }
+            } @else { <p>Приглашения доступны после регистрации.</p> }
           </div>
         }
       </section>
@@ -3126,7 +3194,7 @@
   @if (!devMode()) {
     <nav class="bottom-nav" aria-label="Главная навигация">
       @for (tab of tabs; track tab.id) {
-        <button type="button" [class.active]="activeTab() === tab.id" (click)="setTab(tab.id)">
+        <button type="button" [attr.data-tour]="'nav-' + tab.id" [class.active]="activeTab() === tab.id" (click)="setTab(tab.id)">
           <app-icon class="nav-icon" [name]="tab.icon" />
           <span>{{ tab.label }}</span>
         </button>
@@ -3138,114 +3206,10 @@
     <div class="toast" role="status">{{ toastMessage() }}</div>
   }
 
-  @if (!devMode() && onboardingOpen()) {
-    <section
-      animate.leave="overlay-out"
-      class="onboarding-layer"
-      aria-labelledby="onboarding-title"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div class="onboarding-scrim"></div>
-      <article class="onboarding-card">
-        <div class="onboarding-progress" aria-hidden="true">
-          @for (step of onboardingSteps; track step.title; let index = $index) {
-            <span [class.active]="index <= onboardingStepIndex()"></span>
-          }
-        </div>
-        <p class="section-label">{{ onboardingStep().label }}</p>
-        <h2 id="onboarding-title">{{ onboardingStep().title }}</h2>
-        <p>{{ onboardingStep().body }}</p>
-
-        <div class="onboarding-preview">
-          @if (onboardingStep().kind === 'notifications') {
-            <div class="onboarding-notification-list">
-              <div>
-                <span>!</span>
-                <p><strong>Срок годности</strong><small>Предупредим заранее</small></p>
-              </div>
-              <div>
-                <span>+</span>
-                <p><strong>Добавили покупку</strong><small>Сообщим остальным участникам</small></p>
-              </div>
-              <div>
-                <span>−</span>
-                <p><strong>Убрали покупку</strong><small>Список останется актуальным</small></p>
-              </div>
-            </div>
-          } @else if (onboardingStep().tab === 'fridge') {
-            <div class="preview-row">
-              <strong>Йогурт</strong>
-              <span class="status warning">Сегодня</span>
-            </div>
-            <div class="preview-row">
-              <strong>Средство для стекол</strong>
-              <span class="status fresh">12.08.2026</span>
-            </div>
-          } @else if (onboardingStep().tab === 'shopping') {
-            <div class="preview-swipe" aria-hidden="true">
-              <span>🗑 ←</span><strong>Йогурт</strong><span>🛒 →</span>
-            </div>
-            <div class="preview-row">
-              <span class="check-button" aria-hidden="true"><app-icon name="check" /></span>
-              <strong>Молоко · 1 л</strong>
-            </div>
-            <div class="preview-row">
-              <span class="check-button empty" aria-hidden="true"></span>
-              <strong>Хлеб · 1 шт.</strong>
-            </div>
-          } @else if (onboardingStep().tab === 'pick') {
-            <div class="preview-choice">
-              <span class="preview-dice" aria-hidden="true">⚄</span>
-              <strong>Бросьте кубик — найдите рецепт</strong>
-            </div>
-          } @else if (onboardingStep().tab === 'recipes') {
-            <div class="tag-row">
-              <span>ужин</span>
-              <span>быстро</span>
-              <span>из холодильника</span>
-            </div>
-          } @else {
-            <div class="preview-row">
-              <div class="avatar small">E</div>
-              <strong>Общий дом</strong>
-            </div>
-          }
-        </div>
-
-        <div class="onboarding-actions">
-          <button class="secondary-action" type="button" (click)="skipOnboarding()">
-            {{ onboardingStep().kind === 'notifications' ? 'Без уведомлений' : 'Пропустить' }}
-          </button>
-          <button
-            class="secondary-action"
-            type="button"
-            [disabled]="onboardingStepIndex() === 0"
-            (click)="previousOnboardingStep()"
-          >
-            Назад
-          </button>
-          <button
-            class="primary-action"
-            type="button"
-            (click)="
-              onboardingStep().kind === 'notifications'
-                ? enableNotificationsFromOnboarding()
-                : nextOnboardingStep()
-            "
-            [disabled]="pushBusy()"
-          >
-            {{
-              onboardingStep().kind === 'notifications' && notificationsEnabled()
-                ? 'Начать пользоваться'
-                : onboardingStep().kind === 'notifications'
-                  ? onboardingStep().action
-                  : 'Далее'
-            }}
-          </button>
-        </div>
-      </article>
-    </section>
+  @if (!devMode() && onboardingOpen() && onboardingStep(); as step) {
+    <app-tour [step]="step" [index]="onboardingStepIndex()" [count]="onboardingSteps().length"
+      [busy]="randomBusy() || saving()" (next)="nextOnboardingStep()"
+      (back)="previousOnboardingStep()" (dismiss)="finishOnboarding()" (missing)="skipMissingStep()" />
   }
 }
 </div>
