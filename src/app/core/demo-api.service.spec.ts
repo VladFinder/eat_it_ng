@@ -43,4 +43,20 @@ describe('DemoApiService', () => {
       (await firstValueFrom(api.getMealPlan())).entries.some((e) => e.dish.id === created.id),
     ).toBe(false);
   });
+
+  it('checks stock on each meal date and keeps week shopping local and repeatable', async () => {
+    const api = new DemoApiService();
+    const from = dateIn(7);
+    expect((await firstValueFrom(api.getMealPlan(from))).entries).toHaveLength(0);
+    for (const days of [7, 13]) {
+      await firstValueFrom(
+        api.planMeal({ dishId: 'demo-omelette', date: dateIn(days), mealType: 'breakfast' }),
+      );
+    }
+    const result = await firstValueFrom(api.addWeekToShopping(from));
+    expect(result.items.filter((item) => item.name === 'Молоко')).toHaveLength(1);
+    expect(result.items.some((item) => item.name === 'Сливки')).toBe(false);
+    expect((await firstValueFrom(api.addWeekToShopping(from))).addedCount).toBe(0);
+    expect((await firstValueFrom(new DemoApiService().getMealPlan(from))).entries).toHaveLength(0);
+  });
 });

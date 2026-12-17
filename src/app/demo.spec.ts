@@ -1,3 +1,5 @@
+import { of, Subject } from 'rxjs';
+import type { MealPlanEntry } from './core/models';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { App } from './app';
@@ -90,6 +92,110 @@ describe('Demo and guided tours', () => {
       expect(app['onboardingStep']().target).toBe('nav-shopping');
       app['finishOnboarding']();
     }
+    fixture.destroy();
+  });
+
+  it('plans from a specific day on the free tier, reopens, replaces and removes the meal', async () => {
+    const fixture = await create();
+    const app = fixture.componentInstance;
+    const root = fixture.nativeElement as HTMLElement;
+    const click = async (selector: string, index = 0) => {
+      const target = root.querySelectorAll<HTMLElement>(selector)[index];
+      expect(target, selector).toBeTruthy();
+      expect(target.matches(':disabled'), selector).toBe(false);
+      target.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await vi.waitFor(() => expect(app['saving']() || app['mealLoading']()).toBe(false));
+      fixture.detectChanges();
+    };
+    app['household'].update((home) => ({
+      ...home!,
+      subscription: {
+        ...home!.subscription,
+        plan: 'free',
+        isPlus: false,
+      },
+    }));
+    app['setTab']('recipes');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(app['hasPlus']()).toBe(false);
+    await click('[data-tour="plan"]');
+    await click('.meal-plan-week [aria-label="Следующая неделя"]');
+    const from = app['weekStart']();
+    await click('.meal-plan-week .week-days button', 6);
+    const date = app['mealDate']();
+    await click('.meal-plan-empty', 1);
+    await click('.recipe-card');
+    await click('.detail-actions button');
+    expect(root.querySelectorAll('[role="dialog"]')).toHaveLength(1);
+    expect(app['mealType']()).toBe('lunch');
+    expect(app['mealDate']()).toBe(date);
+    await click('.meal-plan-form button[type="submit"]');
+    expect(app['activeRecipeTab']()).toBe('planned');
+    expect(app['mealPlan']()).toMatchObject([{ date, mealType: 'lunch' }]);
+    const title = app['mealPlan']()[0].dish.title;
+    await click('.meal-plan-week [aria-label="Предыдущая неделя"]');
+    await click('.meal-plan-week [aria-label="Следующая неделя"]');
+    expect(app['weekStart']()).toBe(from);
+    await click('.meal-plan-week .week-days button', 6);
+    await click('.meal-details');
+    expect(app['activeRecipe']()?.title).toBe(title);
+    await click('.detail-dialog .close-button');
+    await click('.meal-change');
+    await click('.recipe-card', 1);
+    await click('.detail-actions button');
+    expect(root.querySelector('.meal-plan-form')?.textContent).toContain(title);
+    expect(app['mealPlan']()[0].dish.title).toBe(title);
+    await click('.meal-plan-form button[type="submit"]');
+    expect(app['mealPlan']()).toHaveLength(1);
+    expect(app['mealPlan']()[0].dish.title).not.toBe(title);
+    await click('.planned-meal .icon-button');
+    expect(app['mealPlan']()).toEqual([]);
+    fixture.destroy();
+  });
+
+  it('keeps a pending invitation actionable after reading and clearing notifications', async () => {
+    const fixture = await create();
+    const app = fixture.componentInstance;
+    const invite = {
+      ...app['notifications']()[0],
+      id: 'invite',
+      type: 'group_invite',
+      readAt: null,
+      data: { invitationId: 'pending', pending: true },
+    };
+    app['notifications'].set([invite]);
+    vi.spyOn(TestBed.inject(ApiService), 'markNotification').mockReturnValue(
+      of({
+        ...invite,
+        readAt: new Date().toISOString(),
+        data: { invitationId: 'pending' },
+      }),
+    );
+    await app['markAllNotificationsRead']();
+    app['clearNotifications']();
+    expect(app['notifications']()).toHaveLength(1);
+    expect(app['notifications']()[0].readAt).toBeTruthy();
+    expect(app['pendingInvitation'](app['notifications']()[0])).toBe(true);
+    fixture.destroy();
+  });
+
+  it('keeps the selected week when an earlier request completes late', async () => {
+    const fixture = await create();
+    const app = fixture.componentInstance;
+    const previous = new Subject<{ entries: MealPlanEntry[] }>();
+    const api = TestBed.inject(ApiService);
+    const initial = app['mealPlan']();
+    vi.spyOn(api, 'getMealPlan').mockReturnValueOnce(previous);
+    const pending = app['loadMealPlan']();
+    app['changeWeek'](1);
+    await fixture.whenStable();
+    previous.next({ entries: initial });
+    await pending;
+    expect(app['mealPlan']()).toEqual([]);
+    expect(app['mealLoading']()).toBe(false);
     fixture.destroy();
   });
 });

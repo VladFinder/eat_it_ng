@@ -319,16 +319,35 @@ export class ApiService {
     );
   }
 
-  getMealPlan(): Observable<{ entries: MealPlanEntry[] }> {
-    return this.http.get<{ entries: MealPlanEntry[] }>(`${this.baseUrl}/meal-plan`, this.options());
+  getMealPlan(from?: string): Observable<{ entries: MealPlanEntry[] }> {
+    return this.http.get<{ entries: MealPlanEntry[] }>(`${this.baseUrl}/meal-plan`, {
+      ...this.options(),
+      params: from ? { from } : {},
+    });
   }
 
-  planMeal(input: { dishId: string; date: string; mealType: MealType }): Observable<MealPlanEntry> {
+  addWeekToShopping(from: string): Observable<RecipeShoppingResult> {
+    return this.http.post<RecipeShoppingResult>(
+      `${this.baseUrl}/meal-plan/missing-to-shopping`,
+      { from },
+      this.options(),
+    );
+  }
+
+  planMeal(input: {
+    dishId: string;
+    date: string;
+    mealType: MealType;
+    expectedDishId?: string | null;
+  }): Observable<MealPlanEntry> {
     return this.http.post<MealPlanEntry>(`${this.baseUrl}/meal-plan`, input, this.options());
   }
 
-  deletePlannedMeal(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/meal-plan/${id}`, this.options());
+  deletePlannedMeal(id: string, expectedDishId?: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/meal-plan/${encodeURIComponent(id)}`, {
+      ...this.options(),
+      params: expectedDishId ? { expectedDishId } : {},
+    });
   }
 
   deleteDish(id: string): Observable<void> {
@@ -419,7 +438,7 @@ export class ApiService {
 
   respondToInvitation(id: string, action: 'accept' | 'decline'): Observable<Household> {
     return this.http.post<Household>(
-      `${this.baseUrl}/household/invitations/${id}/${action}`,
+      `${this.baseUrl}/household/invitations/${id}/${action}${action === 'accept' ? '?transferMenu=1' : ''}`,
       {},
       this.options(),
     );

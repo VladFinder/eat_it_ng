@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { localDay, shiftDay, weekDays } from './core/calendar';
 import { DEMO_MODE, demoUrl } from './core/demo-mode';
 import { demoLikes, dinnerId } from './core/demo-data';
 import { Lesson, lessons, TabId, tours } from './core/tours';
@@ -48,6 +50,7 @@ import {
   Household,
   ItemCategory,
   MealPlanEntry,
+  RecipeShoppingResult,
   MealType,
   NotificationPreferences,
   RecipeSuggestion,
@@ -143,6 +146,8 @@ const LEGACY_DEMO_RECIPE_TITLES = new Set([
 })
 export class App implements OnDestroy, OnInit {
   protected readonly demo = inject(DEMO_MODE);
+  protected readonly platformLabel = Capacitor.getPlatform() === 'ios' ? 'iOS' :
+    Capacitor.getPlatform() === 'android' ? 'Android' : 'Веб-версия';
   protected readonly demoUrl = demoUrl;
   protected readonly liveUpdate = inject(LiveUpdateService);
   protected readonly nativeOAuth = inject(NativeOAuthService);
@@ -245,11 +250,17 @@ export class App implements OnDestroy, OnInit {
   protected readonly dishesError = signal('');
   protected readonly planningDish = signal<{ id: string; title: string } | null>(null);
   protected readonly toastMessage = signal('');
-  protected readonly today = new Date().toISOString().slice(0, 10);
-  protected readonly mealPlanForm = {
-    date: this.today,
-    mealType: 'dinner' as MealType,
-  };
+  protected get today(): string {
+    return localDay();
+  }
+  private mealRequest = 0;
+  protected readonly mealLoading = signal(false);
+  protected readonly mealError = signal('');
+  protected readonly weekStart = signal(this.today);
+  protected readonly mealDate = signal(this.today);
+  protected readonly mealType = signal<MealType>('dinner');
+  protected readonly mealTypes: MealType[] = ['breakfast', 'lunch', 'dinner'];
+  protected readonly choosingMeal = signal(false);
 
   protected readonly newFridgeItem = {
     name: '',
@@ -551,7 +562,9 @@ export class App implements OnDestroy, OnInit {
       return 'Бросьте кубик — найдите, что приготовить';
     }
     if (this.activeTab() === 'recipes') {
-      return 'Сохраняйте любимое и создавайте свое';
+      return this.activeRecipeTab() === 'planned'
+        ? 'Завтраки, обеды и ужины для всего дома'
+        : 'Сохраняйте любимое и создавайте своё';
     }
     return 'Дом, аккаунт и поддержка';
   });
@@ -589,18 +602,24 @@ export class App implements OnDestroy, OnInit {
         ].some((value) => this.normalizeSearch(value).includes(search));
       });
   });
-  protected readonly mealPlanDays = computed(() =>
-    Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(`${this.today}T12:00:00`);
-      date.setDate(date.getDate() + index);
-      const value = date.toISOString().slice(0, 10);
-      return {
-        value,
-        weekday: date.toLocaleDateString('ru-RU', { weekday: 'short' }),
-        label: date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
-        entries: this.mealPlan().filter((entry) => entry.date === value),
-      };
-    }),
+  protected readonly mealPlanDays = computed(() => weekDays(this.weekStart()));
+  protected readonly selectedDay = computed(() =>
+    this.mealPlanDays().find((day) => day.value === this.mealDate()) ?? this.mealPlanDays()[0],
+  );
+  protected readonly mealSlots = computed(() =>
+    this.mealTypes.map((type) => ({
+      type,
+      entry: this.mealPlan().find((e) => e.date === this.mealDate() && e.mealType === type),
+    })),
+  );
+  protected readonly selectedMeal = computed(() =>
+    this.mealSlots().find((slot) => slot.type === this.mealType())?.entry,
+  );
+  protected readonly weekSummary = computed(() =>
+    this.mealPlanDays().map((day) => ({
+      ...day,
+      types: this.mealPlan().filter((e) => e.date === day.value).map((e) => e.mealType),
+    })),
   );
 
   private readonly swipe = signal<SwipeState | null>(null);
@@ -777,6 +796,10 @@ export class App implements OnDestroy, OnInit {
     this.recipes.update(recipes => recipes.map(recipe => ({
       ...recipe, liked: demoLikes.includes(recipe.id),
     })));
+    if (new URLSearchParams(location.search).get('menu') === 'week') {
+      this.activeRecipeTab.set('planned');
+      this.setTab('recipes');
+    }
   }
 
   protected resetDemo(): void {
@@ -784,6 +807,10 @@ export class App implements OnDestroy, OnInit {
   }
 
   protected startLesson(id: Lesson): void {
+    if (id === 'recipes') {
+      this.choosingMeal.set(false);
+      this.selectRecipeTab('all');
+    }
     if (id === 'dinner') {
       if (!this.demo) return;
       const pasta = this.recipes().find(r => r.id === dinnerId);
@@ -805,7 +832,6 @@ export class App implements OnDestroy, OnInit {
     this.lesson.set(id);
     this.onboardingSteps.set(tours[id].filter(step => {
       if (step.target === 'item') return this.visibleFridgeItems().length > 0;
-      if (step.target === 'plan') return this.hasPlus();
       if (step.target === 'check' || step.target === 'move') return this.visibleShoppingItems().length > 0;
       return true;
     }));
@@ -916,6 +942,7 @@ export class App implements OnDestroy, OnInit {
       this.profileSection.set('menu');
     }
     if (tab !== 'pick') this.cancelRecipeRoll();
+    if (tab !== 'recipes') this.choosingMeal.set(false);
     if (tab === 'pick') void this.refreshRecipeMatches();
     if (tab === 'recipes') {
       if (this.catalogIds() === null || this.catalogLoadFailed()) void this.loadRecipeCatalog();
@@ -1506,6 +1533,10 @@ export class App implements OnDestroy, OnInit {
       this.syncUserDishes(result.recipes);
       this.persistRecipes();
       this.recipeEditorOpen.set(false);
+      if (!id && this.activeTab() === 'recipes') {
+        if (this.recipeSearch()) this.setRecipeSearch('');
+        this.selectRecipeTab('mine');
+      }
       this.showToast(id ? 'Рецепт обновлён' : 'Рецепт добавлен');
     } catch (error) {
       this.recipeEditorError.set(
@@ -1608,17 +1639,21 @@ export class App implements OnDestroy, OnInit {
 
     await this.runMutation(async () => {
       const result = await firstValueFrom(this.api.addRecipeIngredientsToShopping(id));
-      this.shoppingItems.update((items) => {
-        const existingIds = new Set(items.map((item) => item.id));
-        return [...result.items.filter((item) => !existingIds.has(item.id)), ...items];
-      });
+      this.applyRecipePurchases(result);
       if (this.onboardingOpen() && this.lesson() === 'dinner') this.nextOnboardingStep();
-      this.showToast(
-        result.addedCount > 0
-          ? `Добавлено в покупки: ${result.addedCount}`
-          : 'Все недостающие продукты уже в покупках',
-      );
+    }, false);
+  }
+
+  private applyRecipePurchases(result: RecipeShoppingResult): void {
+    this.shoppingItems.update((items) => {
+      const existingIds = new Set(items.map((item) => item.id));
+      return [...result.items.filter((item) => !existingIds.has(item.id)), ...items];
     });
+    this.showToast(
+      result.addedCount > 0
+        ? `Добавлено в покупки: ${result.addedCount}`
+        : result.skippedCount ? 'Недостающие продукты уже в покупках' : 'Все продукты есть дома',
+    );
   }
 
   protected async deleteUserDish(id: string | undefined): Promise<void> {
@@ -1835,67 +1870,159 @@ export class App implements OnDestroy, OnInit {
     }
   }
 
-  protected async loadMealPlan(): Promise<void> {
-    if (!this.hasPlus()) {
+  protected async loadMealPlan(background = false): Promise<void> {
+    const request = ++this.mealRequest;
+    const householdId = this.household()?.id;
+    const userId = this.currentUser()?.id;
+    const from = this.weekStart();
+    if (!householdId || !userId) {
       this.mealPlan.set([]);
+      this.mealLoading.set(false);
+      this.mealError.set('');
       return;
     }
-    const userId = this.currentUser()?.id;
+    if (!background) {
+      this.mealLoading.set(true);
+      this.mealError.set('');
+    }
+    const current = () =>
+      this.mealRequest === request && this.weekStart() === from &&
+      this.currentUser()?.id === userId && this.household()?.id === householdId;
     try {
-      const result = await firstValueFrom(this.api.getMealPlan());
-      if (this.currentUser()?.id !== userId) return;
-      this.mealPlan.set(result.entries);
+      const result = await firstValueFrom(this.api.getMealPlan(from));
+      if (!current()) return;
+      const end = shiftDay(from, 7);
+      this.mealPlan.set(result.entries.filter((e) => e.date >= from && e.date < end));
+      this.mealError.set('');
     } catch (error) {
-      this.dishesError.set(this.errorMessage(error, 'Не удалось загрузить недельное меню.'));
+      if (current()) this.mealError.set(this.errorMessage(error, 'Не удалось обновить меню.'));
+    } finally {
+      if (current()) this.mealLoading.set(false);
     }
   }
 
-  protected openMealPlanner(dish: { id?: string; title: string }): void {
-    if (!this.hasPlus()) {
-      this.activeRecipe.set(null);
-      this.activeTab.set('profile');
-      this.profileSection.set('subscription');
+  protected changeWeek(offset: number): void {
+    if (this.saving()) return;
+    const today = localDay();
+    const next = offset ? shiftDay(this.weekStart(), offset * 7) : today;
+    const start = next < today ? today : next;
+    this.weekStart.set(start);
+    this.mealDate.set(start);
+    this.mealPlan.set([]);
+    void this.loadMealPlan();
+  }
+
+  protected showWeek(): void {
+    this.activeRecipeTab.set('planned');
+    this.choosingMeal.set(false);
+    if (this.weekStart() < localDay()) this.changeWeek(0);
+    else void this.loadMealPlan();
+  }
+
+  protected chooseMeal(type: MealType): void {
+    this.mealType.set(type);
+    this.choosingMeal.set(true);
+    if (this.recipeSearch()) this.setRecipeSearch('');
+    this.selectRecipeTab('all');
+  }
+
+  protected async openPlannedRecipe(entry: MealPlanEntry): Promise<void> {
+    const cached = this.recipes().find((recipe) => recipe.id === entry.dish.id);
+    if (cached) {
+      await this.openRecipe(cached);
       return;
     }
-    if (!dish.id) return;
-    this.mealPlanForm.date = this.today;
-    this.mealPlanForm.mealType = 'dinner';
+    const home = this.household()?.id;
+    try {
+      const { recipe } = await firstValueFrom(this.api.getRecipeDetails(entry.dish.id));
+      if (this.household()?.id !== home || this.activeRecipeTab() !== 'planned' ||
+          this.activeTab() !== 'recipes' || this.activeRecipe()) return;
+      if (!recipe) throw new Error();
+      const detail = this.toRecipe(recipe, undefined, recipe.source === 'user');
+      this.recipes.update((items) => [...items.filter((item) => item.id !== detail.id), detail]);
+      this.activeRecipe.set(detail);
+    } catch {
+      this.showToast('Не удалось открыть рецепт. Попробуйте ещё раз.');
+    }
+  }
+
+  protected openMealPlanner(dish: Recipe): void {
+    if (this.weekStart() < localDay()) this.changeWeek(0);
+    if (!this.choosingMeal()) {
+      const existing = this.mealPlan().find((e) => e.date === this.mealDate() && e.dish.id === dish.id);
+      const suggested = this.mealTypes.find((type) => dish.mealTypes?.includes(type));
+      this.mealType.set(existing?.mealType ?? suggested ?? 'dinner');
+    }
+    this.apiError.set('');
     this.planningDish.set({ id: dish.id, title: dish.title });
+    void this.loadMealPlan();
   }
 
   protected closeMealPlanner(): void {
-    this.planningDish.set(null);
+    if (!this.saving()) this.planningDish.set(null);
   }
 
   protected async savePlannedMeal(): Promise<void> {
     const dish = this.planningDish();
-    if (!dish || this.saving()) return;
+    const date = this.mealDate();
+    const mealType = this.mealType();
+    const existing = this.selectedMeal();
+    if (!dish || this.saving() || this.mealLoading() || this.mealError() ||
+        !this.mealPlanDays().some((day) => day.value === date) || existing?.dish.id === dish.id) return;
+    if (date < localDay()) {
+      this.changeWeek(0);
+      this.showToast('Наступил новый день. Выберите дату ещё раз.');
+      return;
+    }
 
+    const householdId = this.household()?.id;
+    this.mealRequest++;
     await this.runMutation(async () => {
-      const entry = await firstValueFrom(
-        this.api.planMeal({
-          dishId: dish.id,
-          date: this.mealPlanForm.date,
-          mealType: this.mealPlanForm.mealType,
-        }),
-      );
-      this.mealPlan.update((entries) =>
-        [
-          ...entries.filter((item) => item.date !== entry.date || item.mealType !== entry.mealType),
+      try {
+        const entry = await firstValueFrom(this.api.planMeal({
+          dishId: dish.id, date, mealType, expectedDishId: existing?.dish.id ?? null,
+        }));
+        if (householdId !== this.household()?.id) return;
+        this.mealPlan.update((entries) => [
+          ...entries.filter((item) => item.date !== date || item.mealType !== mealType),
           entry,
-        ].sort((left, right) => left.date.localeCompare(right.date)),
-      );
-      this.planningDish.set(null);
-      this.showToast('Блюдо добавлено в недельное меню');
-    });
+        ]);
+        this.planningDish.set(null);
+        this.activeRecipe.set(null);
+        this.choosingMeal.set(false);
+        this.activeRecipeTab.set('planned');
+        if (this.activeTab() !== 'recipes') this.setTab('recipes');
+        this.showToast(existing ? 'Блюдо заменено' : 'Блюдо добавлено в меню');
+      } catch (error) {
+        await this.loadMealPlan();
+        throw error;
+      }
+    }, false);
   }
 
   protected async deletePlannedMeal(entry: MealPlanEntry): Promise<void> {
+    if (this.saving() || this.mealLoading()) return;
+    this.mealRequest++;
     await this.runMutation(async () => {
-      await firstValueFrom(this.api.deletePlannedMeal(entry.id));
+      try {
+        await firstValueFrom(this.api.deletePlannedMeal(entry.id, entry.dish.id));
+      } catch (error) {
+        await this.loadMealPlan();
+        throw error;
+      }
       this.mealPlan.update((entries) => entries.filter((item) => item.id !== entry.id));
       this.showToast('Блюдо убрано из меню');
-    });
+    }, false);
+  }
+
+  protected async addWeekToShopping(): Promise<void> {
+    if (!this.mealPlan().length || this.saving() || this.mealLoading() || this.mealError()) return;
+    const householdId = this.household()?.id;
+    await this.runMutation(async () => {
+      const result = await firstValueFrom(this.api.addWeekToShopping(this.weekStart()));
+      if (this.household()?.id !== householdId) return;
+      this.applyRecipePurchases(result);
+    }, false);
   }
 
   protected mealTypeLabel(mealType: MealType): string {
@@ -2129,6 +2256,10 @@ export class App implements OnDestroy, OnInit {
     });
   }
 
+  protected pendingInvitation(item: AppNotification): boolean {
+    return item.type === 'group_invite' && (item.data?.pending ?? !item.readAt);
+  }
+
   protected async respondToInvitation(
     notification: AppNotification,
     action: 'accept' | 'decline',
@@ -2142,9 +2273,11 @@ export class App implements OnDestroy, OnInit {
       const household = await firstValueFrom(this.api.respondToInvitation(invitationId, action));
       this.household.set(household);
       this.groupName.set(household.name);
-      await firstValueFrom(this.api.markNotification(notification.id, true));
       await this.loadState();
-      await this.loadNotifications();
+      if (!notification.readAt) {
+        await firstValueFrom(this.api.markNotification(notification.id, true));
+        await this.loadNotifications();
+      }
     });
   }
 
@@ -2154,7 +2287,7 @@ export class App implements OnDestroy, OnInit {
     }
     const updated = await firstValueFrom(this.api.markNotification(notification.id, true));
     this.notifications.update((items) =>
-      items.map((item) => (item.id === updated.id ? updated : item)),
+      items.map((item) => (item.id === updated.id ? { ...item, readAt: updated.readAt } : item)),
     );
     this.unreadNotifications.update((count) => Math.max(0, count - 1));
   }
@@ -2172,8 +2305,10 @@ export class App implements OnDestroy, OnInit {
           firstValueFrom(this.api.markNotification(notification.id, true)),
         ),
       );
-      const updatedById = new Map(updated.map((notification) => [notification.id, notification]));
-      this.notifications.update((items) => items.map((item) => updatedById.get(item.id) ?? item));
+      const readAt = new Map(updated.map((notification) => [notification.id, notification.readAt]));
+      this.notifications.update((items) =>
+        items.map((item) => ({ ...item, readAt: readAt.get(item.id) ?? item.readAt })),
+      );
       this.unreadNotifications.set(0);
       this.showToast('Все уведомления прочитаны');
     } catch (error) {
@@ -2184,8 +2319,10 @@ export class App implements OnDestroy, OnInit {
   }
 
   protected clearNotifications(): void {
-    const ids = this.notifications().map((notification) => notification.id);
+    const pending = this.notifications().filter((item) => this.pendingInvitation(item));
+    const ids = this.notifications().filter((item) => !this.pendingInvitation(item)).map((item) => item.id);
     if (!ids.length) {
+      if (pending.length) this.showToast('Приглашения останутся до ответа');
       return;
     }
     const nextIds = Array.from(new Set([...this.clearedNotificationIds(), ...ids]));
@@ -2197,9 +2334,9 @@ export class App implements OnDestroy, OnInit {
         JSON.stringify(nextIds),
       );
     }
-    this.notifications.set([]);
-    this.unreadNotifications.set(0);
-    this.showToast('Уведомления очищены');
+    this.notifications.set(pending);
+    this.unreadNotifications.set(pending.filter((item) => !item.readAt).length);
+    this.showToast(pending.length ? 'Приглашения оставлены до ответа' : 'Уведомления очищены');
   }
 
   protected beginSwipe(event: PointerEvent, id: string): void {
@@ -2545,6 +2682,11 @@ export class App implements OnDestroy, OnInit {
       this.household.set(state.household);
       this.groupName.set(state.household.name);
       if (stockChanged && this.recipes().length) await this.refreshRecipeMatches();
+      if (this.activeTab() === 'recipes' && this.activeRecipeTab() === 'planned' &&
+          !this.planningDish() && !this.mealLoading() && !this.saving()) {
+        if (this.weekStart() < localDay()) this.changeWeek(0);
+        else void this.loadMealPlan(true);
+      }
       await Promise.all([this.loadNotifications(), this.loadSupportTickets()]);
       this.apiError.set('');
     } catch {
@@ -2558,7 +2700,7 @@ export class App implements OnDestroy, OnInit {
     if (this.currentUser()?.id !== userId) return;
     const cleared = new Set(this.clearedNotificationIds());
     const notifications = result.notifications.filter(
-      (notification) => !cleared.has(notification.id),
+      (notification) => this.pendingInvitation(notification) || !cleared.has(notification.id),
     );
     this.notifications.set(notifications);
     this.unreadNotifications.set(
@@ -2830,14 +2972,14 @@ export class App implements OnDestroy, OnInit {
     }
   }
 
-  private async runMutation(action: () => Promise<void>): Promise<void> {
+  private async runMutation(action: () => Promise<void>, refreshRecipes = true): Promise<void> {
     if (this.saving()) return;
     this.stateRevision++;
     this.saving.set(true);
     this.apiError.set('');
     try {
       await action();
-      if (this.recipes().length) await this.refreshRecipeMatches();
+      if (refreshRecipes && this.recipes().length) await this.refreshRecipeMatches();
     } catch (error) {
       this.apiError.set(this.errorMessage(error, 'Изменение не сохранено. Повторите попытку.'));
     } finally {
@@ -2954,7 +3096,14 @@ export class App implements OnDestroy, OnInit {
     this.devTranslationError.set('');
     this.recipeDishIdeas.set([]);
     this.userDishIdeas.set([]);
+    this.mealRequest++;
     this.mealPlan.set([]);
+    this.weekStart.set(this.today);
+    this.mealDate.set(this.today);
+    this.mealLoading.set(false);
+    this.mealError.set('');
+    this.choosingMeal.set(false);
+    this.activeRecipeTab.set('all');
     this.activeRecipe.set(null);
     this.planningDish.set(null);
     this.recipeEditorOpen.set(false);
@@ -3235,9 +3384,7 @@ export class App implements OnDestroy, OnInit {
   }
 
   private addDays(days: number): string {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-    return date.toISOString().slice(0, 10);
+    return shiftDay(this.today, days);
   }
 
   private parseDisplayDate(value: string): string | null {

@@ -208,7 +208,10 @@ export const dishCreateSchema = z.object({
   preparationMinutes: z.number().int().min(1).max(1440).nullable().optional(),
 });
 
+export const mealWeekSchema = z.object({ from: date });
+
 export const mealPlanCreateSchema = z.object({
+  expectedDishId: z.string().trim().min(1).max(200).nullable().optional(),
   dishId: z.string().trim().min(1).max(200),
   date,
   mealType: z.enum(['breakfast', 'lunch', 'dinner']).default('dinner'),

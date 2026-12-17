@@ -1,3 +1,4 @@
+import { localDay, shiftDay } from './calendar';
 import type { RecipeInput } from './models';
 import type { RecipeMealType } from './recipe-meal-types';
 
@@ -6,9 +7,7 @@ export const demoLikes = ['demo-omelette', 'demo-rice'];
 export type DemoDish = RecipeInput & { id: string; source: 'catalog' | 'user' };
 
 export function dateIn(days: number): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
+  return shiftDay(localDay(), days);
 }
 
 export function demoDishes(): DemoDish[] {

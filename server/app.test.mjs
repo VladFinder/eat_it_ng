@@ -786,7 +786,7 @@ test('recipe suggestions calculate available and missing ingredients from local 
       name: 'яйцо',
       quantity: 4,
       unit: 'шт.',
-      expiresAt: '2026-06-12',
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
       reminderDays: 3,
       category: 'products',
     }),
@@ -1104,7 +1104,7 @@ test('recipe catalog loads Spoonacular recipes with images', async () => {
         name: 'картошка',
         quantity: 2,
         unit: 'шт.',
-        expiresAt: '2026-06-12',
+        expiresAt: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
         reminderDays: 3,
         category: 'products',
       }),
@@ -3171,5 +3171,124 @@ test('home catalog is repeatable, complete and never falls back to external prov
   } finally {
     globalThis.fetch = realFetch;
     clearExternalConfiguration();
+  }
+});
+
+test('free households plan distinct weeks, reject stale edits and shop by meal date', async () => {
+  const { headers, user } = await recipeAccount('free-menu@example.com');
+  const other = await recipeAccount('separate-menu@example.com');
+  const post = (path, data, auth = headers) => request(path, {
+    method: 'POST', headers: auth, body: JSON.stringify(data),
+  });
+  const list = async (from, auth = headers) =>
+    (await (await request('/api/meal-plan?from=' + from, { headers: auth })).json()).entries;
+  const shop = async (from) =>
+    (await post('/api/meal-plan/missing-to-shopping', { from })).json();
+  assert.equal((await (await request('/api/state', { headers })).json()).household.subscription.isPlus, false);
+  assert.equal((await request('/api/meal-plan?from=2030-02-30', { headers })).status, 400);
+  assert.equal((await post('/api/meal-plan/missing-to-shopping', {})).status, 400);
+  assert.equal((await request('/api/meal-plan', { skipAuth: true })).status, 401);
+
+  const recipe = async (title, ingredients) => {
+    const result = await (await post('/api/dishes', { title, ingredients })).json();
+    return result.recipes.find((item) => item.title === title).id;
+  };
+  const first = await recipe('Рисовая каша', ['Рис', 'Молоко', 'Сахар', 'Масло']);
+  const second = await recipe('Варёный рис', ['Рис', 'Соль']);
+  const from = '2030-12-30';
+  const slot = { date: '2031-01-05', mealType: 'breakfast', dishId: first, expectedDishId: null };
+  assert.equal((await post('/api/meal-plan', slot, other.headers)).status, 404);
+  const created = await post('/api/meal-plan', slot);
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+  assert.equal((await post('/api/meal-plan', { ...slot, dishId: second })).status, 409);
+  assert.equal((await post('/api/meal-plan', { ...slot, date: from })).status, 201);
+  assert.equal((await post('/api/meal-plan', { ...slot, date: '2031-01-06', dishId: second })).status, 201);
+  assert.deepEqual((await list(from)).map(e => e.date), [from, slot.date]);
+  assert.equal((await list('2031-01-06')).length, 1);
+  assert.deepEqual(await list(from, other.headers), []);
+  assert.equal((await request('/api/meal-plan/' + id, { method: 'DELETE', headers: other.headers })).status, 404);
+
+  const food = { quantity: 1, unit: 'шт.', category: 'products', reminderDays: 0 };
+  await post('/api/fridge', { ...food, name: 'Молоко', expiresAt: '2031-01-04' });
+  await post('/api/fridge', { ...food, name: 'Рис', expiresAt: slot.date });
+  await post('/api/shopping', { name: 'Сахар', quantity: 1, unit: 'кг', category: 'products' });
+  await prisma.shoppingItem.create({
+    data: { householdId: user.householdId, name: 'Масло', quantity: 1, unit: 'шт.', category: 'products', checked: true },
+  });
+  const result = await shop(from);
+  assert.deepEqual(result.items.map(i => i.name).sort(), ['Масло', 'Молоко']);
+  assert.equal((await shop(from)).addedCount, 0);
+  assert.equal((await post('/api/meal-plan', { ...slot, dishId: second, expectedDishId: first })).status, 201);
+  const remove = (expected) => request('/api/meal-plan/' + id + '?expectedDishId=' + expected, {
+    method: 'DELETE', headers,
+  });
+  assert.equal((await remove(first)).status, 409);
+  assert.equal((await list(from)).find(e => e.id === id).dish.id, second);
+  assert.equal((await remove(second)).status, 204);
+  assert.equal((await list(from)).length, 1);
+});
+
+test('expired stock is neither available nor recommended as expiring', async () => {
+  const { headers } = await recipeAccount('expired-menu@example.com');
+  await request('/api/fridge', {
+    method: 'POST', headers,
+    body: JSON.stringify({ name: 'Кефир', quantity: 1, unit: 'л', category: 'products',
+      expiresAt: '2000-01-01', reminderDays: 1 }),
+  });
+  const response = await request('/api/dishes', {
+    method: 'POST', headers,
+    body: JSON.stringify({ title: 'Оладьи', ingredients: ['Кефир'] }),
+  });
+  const dish = (await response.json()).recipes[0];
+  assert.deepEqual(dish.missedIngredients, ['Кефир']);
+  assert.equal(dish.expiringIngredientCount, 0);
+  const shopping = await request('/api/recipes/' + dish.id + '/missing-to-shopping', {
+    method: 'POST', headers, body: '{}',
+  });
+  assert.equal((await shopping.json()).addedCount, 1);
+});
+
+test('accepting an invitation carries recipes and open meal slots into the shared home', async () => {
+  const owner = await recipeAccount('menu-owner@example.com');
+  const guest = await recipeAccount('menu-guest@example.com');
+  const post = (account, path, body) =>
+    request(path, { method: 'POST', headers: account.headers, body: JSON.stringify(body) });
+  const addDish = async (account, title) =>
+    (await (await post(account, '/api/dishes', { title, ingredients: ['Рис'] })).json()).recipes[0].id;
+  const date = '2031-10-10';
+  const familyDish = await addDish(owner, 'Семейный плов');
+  const myDish = await addDish(guest, 'Рис с овощами');
+  await post(owner, '/api/meal-plan', { date, mealType: 'dinner', dishId: familyDish });
+  await post(guest, '/api/meal-plan', { date, mealType: 'dinner', dishId: myDish });
+  await post(guest, '/api/meal-plan', { date, mealType: 'lunch', dishId: myDish });
+  const invitation = await (await post(owner, '/api/household/members', { email: guest.user.email })).json();
+  const url = '/api/household/invitations/' + invitation.invitationId + '/accept';
+  const notifications = async () =>
+    (await (await request('/api/notifications', { headers: guest.headers })).json()).notifications;
+  assert.equal((await notifications())[0].data.pending, true);
+  assert.equal((await post(guest, url, {})).status, 409);
+  await prisma.notification.createMany({
+    data: Array.from({ length: 50 }, () => ({
+      userId: guest.user.id,
+      type: 'shopping_added',
+      title: 'Покупки',
+      body: 'Добавлен продукт',
+      createdAt: new Date(Date.now() + 1000),
+    })),
+  });
+  const older = (await notifications()).filter((item) => item.type === 'group_invite');
+  assert.equal(older.length, 1);
+  assert.equal(older[0].data.pending, true);
+  assert.equal((await post(guest, url + '?transferMenu=1', {})).status, 200);
+  assert.equal((await notifications()).some((item) => item.data?.pending), false);
+  const dishes = await (await request('/api/dishes', { headers: owner.headers })).json();
+  assert.ok(dishes.recipes.some((item) => item.id === myDish));
+  for (const account of [owner, guest]) {
+    const result = await request('/api/meal-plan?from=' + date, { headers: account.headers });
+    const { entries } = await result.json();
+    assert.equal(entries.length, 2);
+    assert.equal(entries.find((item) => item.mealType === 'dinner').dish.id, familyDish);
+    assert.equal(entries.find((item) => item.mealType === 'lunch').dish.id, myDish);
   }
 });

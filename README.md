@@ -116,7 +116,9 @@ See the [provider documentation](https://spoonacular.com/food-api/docs#Search-Re
 The **Рецепты** tab also provides favorites and household recipes.
 Household recipes support ingredients, preparation steps, optional time, description,
 and image URL. Available ingredients have green labels; missing ingredients have red labels.
-Weekly meal plans remain available to households with existing Plus access.
+All households can plan breakfast, lunch and dinner in seven-day windows starting today.
+The weekly shopping action checks required products against stock on each meal date and open
+grocery items. It checks presence only, without calculating portions or reserving stock.
 
 The **Подобрать** tab replaces the old dishes tab. It picks a random saved recipe
 using only available ingredients or allowing up to 1, 2, or 3 missing ingredients,

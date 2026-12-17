@@ -164,6 +164,7 @@ export interface AppNotification {
   readAt: string | null;
   data: {
     invitationId?: string;
+    pending?: boolean;
     householdId?: string;
     fridgeItemId?: string;
     expiresAt?: string;

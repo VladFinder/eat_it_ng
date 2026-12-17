@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { shiftDay } from './calendar';
 import type { ApiService } from './api.service';
 import { dateIn, demoDishes, DemoDish, dinnerId } from './demo-data';
 import type {
@@ -233,7 +234,7 @@ export class DemoApiService implements Partial<ApiService> {
     return of({ deleted: count - this.purchases.length });
   }
 
-  private match(dish: DemoDish): RecipeSuggestion {
+  private match(dish: DemoDish, day = dateIn(0)): RecipeSuggestion {
     const usedIngredients: string[] = [];
     const missedIngredients: string[] = [];
     let expiringIngredientCount = 0;
@@ -242,7 +243,7 @@ export class DemoApiService implements Partial<ApiService> {
         (i) =>
           i.category === 'products' &&
           normalize(i.name) === normalize(name) &&
-          (!i.expiresAt || i.expiresAt >= dateIn(0)),
+          i.quantity > 0 && (!i.expiresAt || i.expiresAt >= day),
       );
       if (item?.expiresAt && item.expiresAt <= dateIn(item.reminderDays)) expiringIngredientCount++;
       (item ? usedIngredients : missedIngredients).push(name);
@@ -306,19 +307,40 @@ export class DemoApiService implements Partial<ApiService> {
   }
   addRecipeIngredientsToShopping(id: string) {
     const names = this.match(this.dishes.find((d) => d.id === id)!).missedIngredients;
+    return this.addMissing(names);
+  }
+
+  addWeekToShopping(from: string) {
+    const names = this.weekEntries(from).flatMap((entry) => {
+      const dish = this.dishes.find((item) => item.id === entry.dish.id);
+      return dish ? this.match(dish, entry.date).missedIngredients : [];
+    });
+    return this.addMissing(names);
+  }
+
+  private addMissing(names: string[]) {
     const items: ShoppingItem[] = [];
     for (const name of names) {
-      if (!this.purchases.some((i) => !i.checked && normalize(i.name) === normalize(name))) {
+      if (!this.purchases.some((i) => i.category === 'products' && !i.checked && normalize(i.name) === normalize(name))) {
         items.push(this.addPurchase({ name, quantity: 1, unit: 'упак.' }));
       }
     }
     return of({ items, addedCount: items.length, skippedCount: names.length - items.length });
   }
-  getMealPlan() {
-    return of({ entries: this.plan });
+  private weekEntries(from: string) {
+    const end = shiftDay(from, 7);
+    return this.plan.filter((entry) => entry.date >= from && entry.date < end);
+  }
+
+  getMealPlan(from?: string) {
+    return of({ entries: from ? this.weekEntries(from) : this.plan });
   }
   planMeal(input: Parameters<ApiService['planMeal']>[0]) {
-    const selected = this.dishes.find((d) => d.id === input.dishId)!;
+    const selected = this.dishes.find((d) => d.id === input.dishId);
+    const previous = this.plan.find((e) => e.date === input.date && e.mealType === input.mealType);
+    if (!selected || (input.expectedDishId !== undefined && (previous?.dish.id ?? null) !== input.expectedDishId)) {
+      return throwError(() => new Error('Меню изменилось. Проверьте выбранный приём пищи.'));
+    }
     const { id, title, source } = selected;
     const entry = {
       ...this.stamp(),
@@ -332,7 +354,10 @@ export class DemoApiService implements Partial<ApiService> {
     ];
     return of(entry);
   }
-  deletePlannedMeal(id: string) {
+  deletePlannedMeal(id: string, expectedDishId?: string) {
+    if (expectedDishId && !this.plan.some((e) => e.id === id && e.dish.id === expectedDishId)) {
+      return throwError(() => new Error('Меню изменилось. Проверьте выбранный приём пищи.'));
+    }
     this.plan = this.plan.filter((e) => e.id !== id);
     return of(undefined);
   }

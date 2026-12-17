@@ -178,7 +178,7 @@
     @if (!devMode()) {
       @if (demo) {
         <div class="demo-bar">
-          <strong>Демо · Plus</strong>
+          <strong>Демо</strong>
           <button type="button" (click)="resetDemo()">Сбросить</button>
           <a href="/">Выйти</a>
         </div>
@@ -289,12 +289,16 @@
                   </div>
                   <strong>{{ notification.title }}</strong>
                   <p>{{ notification.body }}</p>
+                  @if (pendingInvitation(notification)) {
+                    <p>Запасы, покупки, рецепты и меню станут общими. Если на одно время выбраны разные блюда, в меню останется блюдо семьи. Ваш рецепт сохранится.</p>
+                  }
                 </div>
-                @if (notification.type === 'group_invite' && !notification.readAt) {
+                @if (pendingInvitation(notification)) {
                   <div class="notification-actions">
                     <button
                       class="primary-action compact-action"
                       type="button"
+                      [disabled]="saving()"
                       (click)="respondToInvitation(notification, 'accept')"
                     >
                       Принять
@@ -302,6 +306,7 @@
                     <button
                       class="secondary-action compact-action"
                       type="button"
+                      [disabled]="saving()"
                       (click)="respondToInvitation(notification, 'decline')"
                     >
                       Отклонить
@@ -383,6 +388,45 @@
       </section>
     }
 
+    <ng-template #weekCalendar>
+      <div class="week-nav">
+        <button type="button" class="icon-button" aria-label="Предыдущая неделя"
+          [disabled]="weekStart() <= today || saving()" (click)="changeWeek(-1)">
+          <app-icon name="back" />
+        </button>
+        <button type="button" class="week-range" (click)="changeWeek(0)"
+          [disabled]="saving()" aria-label="К сегодняшнему дню">
+          <strong>{{ mealPlanDays()[0].label }} — {{ mealPlanDays()[6].label }}</strong>
+          <small>{{ weekStart() === today ? 'Ближайшие 7 дней' : 'К сегодняшнему дню' }}</small>
+        </button>
+        <button type="button" class="icon-button" aria-label="Следующая неделя"
+          [disabled]="saving()" (click)="changeWeek(1)">
+          <app-icon name="chevron" />
+        </button>
+      </div>
+      <div class="week-days" role="group" aria-label="Дни недели">
+        @for (day of weekSummary(); track day.value) {
+          <button type="button" [attr.aria-pressed]="mealDate() === day.value"
+            [attr.aria-label]="day.fullLabel + ', блюд в меню: ' + day.types.length"
+            [disabled]="saving()" (click)="mealDate.set(day.value)">
+            <span>{{ day.weekday }}</span>
+            <strong>{{ +day.value.slice(-2) }}</strong>
+            <span class="week-dots" aria-hidden="true">
+              @for (type of mealTypes; track type) {
+                <i [class.filled]="day.types.includes(type)"></i>
+              }
+            </span>
+          </button>
+        }
+      </div>
+      @if (mealError()) {
+        <div class="recipe-notice warning" role="alert">
+          {{ mealError() }}
+          <button type="button" class="secondary-action" (click)="loadMealPlan()">Повторить</button>
+        </div>
+      }
+    </ng-template>
+
     @if (!devMode() && planningDish()) {
       <button
         animate.leave="overlay-out"
@@ -393,7 +437,7 @@
       ></button>
       <section
         animate.leave="overlay-out"
-        class="panel ticket-dialog meal-plan-dialog"
+        class="panel ticket-dialog meal-plan-dialog" aria-label="Добавить блюдо в меню"
         role="dialog"
         aria-modal="true"
       >
@@ -412,26 +456,28 @@
           </button>
         </div>
         <form class="meal-plan-form" (ngSubmit)="savePlannedMeal()">
+          <ng-container *ngTemplateOutlet="weekCalendar" />
           <label>
-            <span>Дата</span>
-            <input
-              name="meal-plan-date"
-              type="date"
-              [(ngModel)]="mealPlanForm.date"
-              [min]="today"
-              required
-            />
-          </label>
-          <label>
-            <span>Приём пищи</span>
-            <select name="meal-plan-type" [(ngModel)]="mealPlanForm.mealType">
-              <option value="breakfast">Завтрак</option>
-              <option value="lunch">Обед</option>
-              <option value="dinner">Ужин</option>
+            <span>Приём пищи · {{ selectedDay().fullLabel }}</span>
+            <select name="meal-plan-type" [ngModel]="mealType()" (ngModelChange)="mealType.set($event)">
+              @for (type of mealTypes; track type) {
+                <option [value]="type">{{ mealTypeLabel(type) }}</option>
+              }
             </select>
           </label>
-          <button class="primary-action" type="submit" [disabled]="saving()">
-            Добавить в меню
+          @if (selectedMeal(); as existing) {
+            <p class="recipe-notice" role="status">
+              @if (existing.dish.id === planningDish()?.id) {
+                Это блюдо уже в меню. Выберите другой день или приём пищи.
+              } @else {
+                Сейчас в меню «{{ existing.dish.title }}». При замене оно останется в рецептах.
+              }
+            </p>
+          }
+          @if (apiError()) { <p class="form-error" role="alert">{{ apiError() }}</p> }
+          <button class="primary-action" type="submit"
+            [disabled]="saving() || mealLoading() || !!mealError() || selectedMeal()?.dish?.id === planningDish()?.id">
+            {{ mealLoading() ? 'Проверяем меню…' : selectedMeal() ? 'Заменить блюдо' : 'Добавить в меню' }}
           </button>
         </form>
       </section>
@@ -565,7 +611,7 @@
       </section>
     }
 
-    @if (!devMode() && activeRecipe()) {
+    @if (!devMode() && activeRecipe() && !planningDish()) {
       <button
         animate.leave="overlay-out"
         class="notification-backdrop"
@@ -599,6 +645,7 @@
         <img
           class="detail-image"
           [src]="recipeImage(activeRecipe()?.title, activeRecipe()?.image)"
+          (error)="useRecipeImageFallback($event)"
           alt=""
         />
         @if (activeRecipe()?.description) {
@@ -629,7 +676,7 @@
         }
         <div class="detail-actions">
           <button class="secondary-action" type="button" (click)="openMealPlanner(activeRecipe()!)">
-            {{ hasPlus() ? 'Запланировать' : 'Запланировать с Plus' }}
+            {{ choosingMeal() ? 'Выбрать на ' + mealTypeLabel(mealType()).toLowerCase() + ' · ' + selectedDay().label : 'Запланировать' }}
           </button>
           @if (activeRecipe()?.missedIngredients?.length) {
             <button
@@ -2434,137 +2481,141 @@
 
     @if (!devMode() && activeTab() === 'recipes') {
       <section class="screen">
-        <p class="catalog-intro">Ищите домашние блюда по названию или продуктам</p>
-        <button
-          data-tour="create" class="secondary-action create-recipe-button action-with-icon"
-          type="button"
-          (click)="openRecipeEditor()"
-        >
-          <app-icon name="plus" /> Добавить свой рецепт
-        </button>
-        <label class="search-field">
-          <app-icon class="search-icon" name="search" />
-          <input
-            data-tour="search" name="recipe-search"
-            [ngModel]="recipeSearch()"
-            (ngModelChange)="setRecipeSearch($event)"
-            placeholder="Что хочется приготовить?"
-            maxlength="120"
-            type="search"
-            aria-label="Найти рецепт или ингредиент"
-          />
-        </label>
-
-        <div data-tour="filters" class="filter-pills" role="tablist" aria-label="Рецепты">
-          <button
-            type="button"
-            [class.active]="activeRecipeTab() === 'all'"
-            (click)="selectRecipeTab('all')"
-          >
-            Все
-          </button>
-          <button
-            type="button"
-            [class.active]="activeRecipeTab() === 'available'"
-            (click)="selectRecipeTab('available')"
-          >
-            По продуктам
-          </button>
-          <button
-            type="button"
-            [class.active]="activeRecipeTab() === 'mine'"
-            (click)="activeRecipeTab.set('mine')"
-          >
-            Мои
-          </button>
-          <button
-            type="button"
-            [class.active]="activeRecipeTab() === 'likes'"
-            (click)="showSavedRecipes()"
-          >
-            Сохраненные
-          </button>
-        </div>
-
-        @if (hasPlus()) {
-          <button
-            class="secondary-action"
-            type="button"
-            data-tour="plan" (click)="activeRecipeTab.set(activeRecipeTab() === 'planned' ? 'all' : 'planned')"
-          >
-            {{ activeRecipeTab() === 'planned' ? 'Вернуться к рецептам' : 'Недельное меню' }}
-            @if (demo) { <span class="plan-badge">Plus</span> }
-          </button>
-        }
-        @if (activeRecipeTab() === 'available') {
-          <p class="recipe-notice">Из продуктов дома — готовим сразу или докупаем до двух ингредиентов.</p>
-        }
-        @if (recipeSuggestionsLoading() || dishesLoading() || recipeMatchesLoading()) {
-          <div class="recipe-notice" role="status">Загружаем рецепты…</div>
-        }
-        @if (recipeSuggestionsError()) {
-          <div class="recipe-notice warning" role="status">{{ recipeSuggestionsError() }}</div>
-        }
-        @if (dishesError()) {
-          <div class="recipe-notice warning" role="status">{{ dishesError() }}</div>
-        }
-        @if (recipeMatchesError()) {
-          <div class="recipe-notice warning" role="status">{{ recipeMatchesError() }}</div>
-        }
-
         @if (activeRecipeTab() === 'planned') {
-          @if (hasPlus()) {
-            <div class="meal-plan-week">
-              @for (day of mealPlanDays(); track day.value) {
-                <section class="meal-plan-day">
-                  <header>
-                    <strong>{{ day.weekday }}</strong>
-                    <span>{{ day.label }}</span>
-                  </header>
-                  @for (entry of day.entries; track entry.id) {
-                    <article class="planned-meal">
-                      <img [src]="recipeImage(entry.dish.title, entry.dish.image)" alt="" />
-                      <div>
-                        <span>{{ mealTypeLabel(entry.mealType) }}</span>
-                        <strong>{{ entry.dish.title }}</strong>
-                      </div>
-                      <button
-                        class="icon-button"
-                        type="button"
-                        aria-label="Убрать блюдо из меню"
-                        [disabled]="saving()"
-                        (click)="deletePlannedMeal(entry)"
-                      >
-                        <app-icon name="close" />
-                      </button>
-                    </article>
-                  } @empty {
-                    <button
-                      class="meal-plan-empty action-with-icon"
-                      type="button"
-                      (click)="selectRecipeTab('all')"
-                    >
-                      <app-icon name="plus" /> Выбрать блюдо
-                    </button>
-                  }
-                </section>
-              }
+          <div class="week-title">
+            <button type="button" class="icon-button" aria-label="Вернуться к рецептам"
+              (click)="selectRecipeTab('all')"><app-icon name="back" /></button>
+            <h2>Меню на неделю</h2>
+          </div>
+          <section class="meal-plan-week" aria-label="План питания">
+            <ng-container *ngTemplateOutlet="weekCalendar" />
+            <div class="week-caption" aria-live="polite">
+              <strong>{{ selectedDay().fullLabel }}</strong>
+              <span>{{ mealLoading() ? 'Загрузка…' : 'За неделю ' + mealPlan().length + ' из 21' }}</span>
             </div>
-          } @else {
-            <button
-              class="plus-teaser"
-              type="button"
-              (click)="setTab('profile'); setProfileSection('subscription')"
-            >
-              <span class="plus-teaser-icon"><app-icon name="star" [filled]="true" /></span>
-              <span class="plus-teaser-copy">
-                <strong>Недельное меню доступно в Homie Plus</strong>
-                <span>Планируйте завтраки, обеды и ужины для всей семьи.</span>
-              </span>
-              <app-icon class="row-chevron" name="chevron" />
-            </button>
+            @for (slot of mealSlots(); track slot.type) {
+              @if (slot.entry; as entry) {
+                <article class="planned-meal">
+                  <button class="meal-details" type="button" (click)="openPlannedRecipe(entry)">
+                    <img [src]="recipeImage(entry.dish.title, entry.dish.image)"
+                      (error)="useRecipeImageFallback($event)" alt="" />
+                    <span>
+                      <small>{{ mealTypeLabel(slot.type) }}</small>
+                      <strong>{{ entry.dish.title }}</strong>
+                    </span>
+                  </button>
+                  <button class="meal-change" type="button" [disabled]="saving() || mealLoading()"
+                    [attr.aria-label]="'Заменить ' + entry.dish.title"
+                    (click)="chooseMeal(slot.type)">Заменить</button>
+                  <button class="icon-button" type="button" [disabled]="saving() || mealLoading()"
+                    [attr.aria-label]="'Убрать из меню ' + entry.dish.title"
+                    (click)="deletePlannedMeal(entry)">
+                    <app-icon name="close" />
+                  </button>
+                </article>
+              } @else {
+                <button class="meal-plan-empty" type="button"
+                  [disabled]="saving() || mealLoading() || !!mealError()"
+                  (click)="chooseMeal(slot.type)">
+                  <strong>{{ mealTypeLabel(slot.type) }}</strong>
+                  <span class="action-with-icon"><app-icon name="plus" /> Выбрать блюдо</span>
+                </button>
+              }
+            }
+          </section>
+          @if (mealPlan().length) {
+            <div class="week-purchases">
+              <button type="button" class="primary-action action-with-icon"
+                [disabled]="saving() || mealLoading() || !!mealError()" (click)="addWeekToShopping()">
+                <app-icon name="cart" /> Добавить недостающее в покупки
+              </button>
+              <small>За все 7 дней. Проверим наличие и сроки годности к дате блюда. Количество продуктов уточните в покупках.</small>
+            </div>
           }
         } @else {
+          @if (choosingMeal()) {
+            <div class="week-choice">
+              <button type="button" class="icon-button" aria-label="Отменить выбор блюда"
+                (click)="showWeek()"><app-icon name="back" /></button>
+              <div>
+                <small>Выберите блюдо</small>
+                <strong>{{ mealTypeLabel(mealType()) }} · {{ selectedDay().fullLabel }}</strong>
+              </div>
+            </div>
+          } @else {
+            <button class="secondary-action action-with-icon week-open" type="button"
+              data-tour="plan" (click)="showWeek()">
+              <app-icon name="calendar" /> Меню на неделю <app-icon name="chevron" />
+            </button>
+          }
+          <p class="catalog-intro">Ищите домашние блюда по названию или продуктам</p>
+          <button
+            data-tour="create" class="secondary-action create-recipe-button action-with-icon"
+            type="button"
+            (click)="openRecipeEditor()"
+          >
+            <app-icon name="plus" /> Добавить свой рецепт
+          </button>
+          <label class="search-field">
+            <app-icon class="search-icon" name="search" />
+            <input
+              data-tour="search" name="recipe-search"
+              [ngModel]="recipeSearch()"
+              (ngModelChange)="setRecipeSearch($event)"
+              placeholder="Что хочется приготовить?"
+              maxlength="120"
+              type="search"
+              aria-label="Найти рецепт или ингредиент"
+            />
+          </label>
+
+          <div data-tour="filters" class="filter-pills" role="tablist" aria-label="Рецепты">
+            <button
+              type="button"
+              [class.active]="activeRecipeTab() === 'all'"
+              (click)="selectRecipeTab('all')"
+            >
+              Все
+            </button>
+            <button
+              type="button"
+              [class.active]="activeRecipeTab() === 'available'"
+              (click)="selectRecipeTab('available')"
+            >
+              По продуктам
+            </button>
+            <button
+              type="button"
+              [class.active]="activeRecipeTab() === 'mine'"
+              (click)="activeRecipeTab.set('mine')"
+            >
+              Мои
+            </button>
+            <button
+              type="button"
+              [class.active]="activeRecipeTab() === 'likes'"
+              (click)="showSavedRecipes()"
+            >
+              Сохраненные
+            </button>
+          </div>
+
+          @if (activeRecipeTab() === 'available') {
+            <p class="recipe-notice">Из продуктов дома — готовим сразу или докупаем до двух ингредиентов.</p>
+          }
+          @if (recipeSuggestionsLoading() || dishesLoading() || recipeMatchesLoading()) {
+            <div class="recipe-notice" role="status">Загружаем рецепты…</div>
+          }
+          @if (recipeSuggestionsError()) {
+            <div class="recipe-notice warning" role="status">{{ recipeSuggestionsError() }}</div>
+          }
+          @if (dishesError()) {
+            <div class="recipe-notice warning" role="status">{{ dishesError() }}</div>
+          }
+          @if (recipeMatchesError()) {
+            <div class="recipe-notice warning" role="status">{{ recipeMatchesError() }}</div>
+          }
+
           <div class="recipe-grid">
             @for (recipe of recipeList(); track recipe.id) {
               <article
@@ -2802,7 +2853,7 @@
             <dl class="about-app-details">
               <div>
                 <dt>Платформа</dt>
-                <dd>{{ liveUpdate.isAndroid ? 'Android' : 'Веб-версия' }}</dd>
+                <dd>{{ platformLabel }}</dd>
               </div>
               @if (liveUpdate.isAndroid) {
                 @if (liveUpdate.versionInfo(); as info) {
@@ -2872,7 +2923,7 @@
               <span>✦</span>
               <div>
                 <strong>Умные рецепты</strong>
-                <p>Базовый подбор рецептов доступен всем. Планирование меню на неделю — в Plus.</p>
+                <p>Подбор рецептов и меню на неделю бесплатны для всех участников дома.</p>
               </div>
             </article>
             <article>
@@ -2893,7 +2944,7 @@
               <span>▣</span>
               <div>
                 <strong>Быстрое добавление</strong>
-                <p>Импорт рецептов, чеки и штрихкоды входят в Plus и будут добавлены поэтапно.</p>
+                <p>Сканирование штрихкодов уже доступно бесплатно. Импорт рецептов и чеков пока в планах.</p>
               </div>
             </article>
           </div>

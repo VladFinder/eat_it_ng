@@ -41,6 +41,7 @@ import {
   nativeOAuthStartSchema,
   nativeOAuthProofSchema,
   mealPlanCreateSchema,
+  mealWeekSchema,
   notificationPreferencesSchema,
   notificationUpdateSchema,
   pushSubscriptionSchema,
@@ -1286,6 +1287,15 @@ async function saveSpoonacularSuggestions(prisma, recipes) {
   }
 }
 
+function usableGroceries(householdId) {
+  return {
+    householdId,
+    category: 'products',
+    quantity: { gt: 0 },
+    OR: [{ expiresAt: null }, { expiresAt: { gte: toDate(dayKey(new Date())) } }],
+  };
+}
+
 async function matchedDishSuggestions(
   prisma,
   householdId,
@@ -1302,7 +1312,7 @@ async function matchedDishSuggestions(
       : `WHERE d.source != 'user' AND d."householdId" IS NULL`;
   const [fridgeItems, dishCount, rows] = await Promise.all([
     prisma.fridgeItem.findMany({
-      where: { householdId, category: 'products' },
+      where: usableGroceries(householdId),
       orderBy: [{ expiresAt: 'asc' }, { createdAt: 'desc' }],
     }),
     scope === 'user'
@@ -1490,46 +1500,81 @@ async function addMissingDishIngredientsToShopping(prisma, user, dishId) {
       throw error;
     }
 
-    const [fridgeItems, shoppingItems] = await Promise.all([
-      transaction.fridgeItem.findMany({
-        where: { householdId: user.householdId, category: 'products' },
-      }),
-      transaction.shoppingItem.findMany({ where: { householdId: user.householdId } }),
-    ]);
-    const shoppingNames = new Set(
-      shoppingItems.flatMap((item) => [
-        normalizeProductName(item.name),
-        canonicalIngredientName(item.name),
-      ]),
+    const date = toDate(dayKey(new Date()));
+    return addMissingProducts(transaction, user, dish.ingredients.map((ingredient) => ({ ingredient, date })));
+  });
+}
+
+function mealRange(from, days = 7) {
+  const gte = toDate(from);
+  const lt = new Date(gte);
+  lt.setUTCDate(lt.getUTCDate() + days);
+  return { gte, lt };
+}
+
+async function addWeekToShopping(prisma, user, from) {
+  return prisma.$transaction(async (transaction) => {
+    const entries = await transaction.mealPlanEntry.findMany({
+      where: {
+        householdId: user.householdId,
+        date: mealRange(from),
+        dish: { OR: [{ householdId: null }, { householdId: user.householdId }] },
+      },
+      include: { dish: { include: { ingredients: { include: { product: true } } } } },
+      orderBy: { date: 'asc' },
+    });
+    const needs = entries.flatMap(({ dish, date }) =>
+      dish.ingredients.map((ingredient) => ({ ingredient, date })),
     );
-    const created = [];
-    let skippedCount = 0;
+    return addMissingProducts(transaction, user, needs);
+  });
+}
 
-    for (const ingredient of dish.ingredients.filter((item) => item.required)) {
-      if (fridgeItems.some((item) => productMatchesFridgeItem(ingredient.product, item))) {
-        continue;
-      }
-      if (productMatchesFridge(ingredient.product, shoppingNames)) {
-        skippedCount += 1;
-        continue;
-      }
+async function addMissingProducts(transaction, user, needs) {
+  const [fridgeItems, shoppingItems] = await Promise.all([
+    transaction.fridgeItem.findMany({
+      where: { householdId: user.householdId, category: 'products' },
+    }),
+    transaction.shoppingItem.findMany({
+      where: { householdId: user.householdId, category: 'products', checked: false },
+    }),
+  ]);
+  const shoppingNames = new Set(
+    shoppingItems.flatMap((item) => [
+      normalizeProductName(item.name),
+      canonicalIngredientName(item.name),
+    ]),
+  );
+  const created = [];
+  let skippedCount = 0;
 
-      const item = await transaction.shoppingItem.create({
-        data: {
-          householdId: user.householdId,
-          name: ingredient.product.name,
-          quantity: ingredient.quantity ?? 1,
-          unit: ingredient.unit ?? 'шт.',
-          category: 'products',
-        },
-      });
-      created.push(item);
-      shoppingNames.add(ingredient.product.normalizedName);
-      shoppingNames.add(canonicalIngredientName(ingredient.product.name));
+  for (const { ingredient, date } of needs) {
+    if (!ingredient.required || fridgeItems.some((item) =>
+      item.quantity > 0 && (!item.expiresAt || item.expiresAt >= date) &&
+      productMatchesFridgeItem(ingredient.product, item)
+    )) {
+      continue;
+    }
+    if (productMatchesFridge(ingredient.product, shoppingNames)) {
+      skippedCount += 1;
+      continue;
     }
 
-    return { items: created, addedCount: created.length, skippedCount };
-  });
+    const item = await transaction.shoppingItem.create({
+      data: {
+        householdId: user.householdId,
+        name: ingredient.product.name,
+        quantity: ingredient.quantity ?? 1,
+        unit: ingredient.unit ?? 'шт.',
+        category: 'products',
+      },
+    });
+    created.push(item);
+    shoppingNames.add(ingredient.product.normalizedName);
+    shoppingNames.add(canonicalIngredientName(ingredient.product.name));
+  }
+
+  return { items: created, addedCount: created.length, skippedCount };
 }
 
 function ingredientEnding(count) {
@@ -1616,16 +1661,7 @@ function householdHasPlus(household) {
   );
 }
 
-async function requireHouseholdPlus(prisma, householdId) {
-  const household = await getHousehold(prisma, householdId);
-  if (householdHasPlus(household)) return;
-
-  const error = new Error('Функция доступна в Homie Plus');
-  error.status = 403;
-  throw error;
-}
-
-async function mergeHouseholdInto(transaction, sourceHouseholdId, targetHouseholdId) {
+async function mergeHouseholdInto(transaction, sourceHouseholdId, targetHouseholdId, transferMenu) {
   if (sourceHouseholdId === targetHouseholdId) {
     return;
   }
@@ -1636,6 +1672,26 @@ async function mergeHouseholdInto(transaction, sourceHouseholdId, targetHousehol
     throw error;
   }
 
+  // A new client explains the shared recipe collection and how overlapping meals are handled.
+  // Old clients must not silently share private recipes or discard the menu on deletion.
+  const source = { householdId: sourceHouseholdId };
+  const target = { householdId: targetHouseholdId };
+  if (!transferMenu && (await transaction.dish.count({ where: source }) ||
+      await transaction.mealPlanEntry.count({ where: source }))) {
+    const error = new Error('Обновите Homie, чтобы перенести рецепты и меню в общий дом.');
+    error.status = 409;
+    throw error;
+  }
+  await transaction.dish.updateMany({ where: source, data: target });
+  // Keep the receiving household's existing meals. The incoming recipes remain accessible.
+  await transaction.$executeRaw`
+    UPDATE "MealPlanEntry" AS incoming SET "householdId" = ${targetHouseholdId}
+    WHERE incoming."householdId" = ${sourceHouseholdId} AND NOT EXISTS (
+      SELECT 1 FROM "MealPlanEntry" AS existing
+      WHERE existing."householdId" = ${targetHouseholdId}
+        AND existing.date = incoming.date AND existing."mealType" = incoming."mealType"
+    )
+  `;
   await transaction.fridgeItem.updateMany({
     where: { householdId: sourceHouseholdId },
     data: { householdId: targetHouseholdId },
@@ -1770,7 +1826,7 @@ async function createAndSendNotification(prisma, input, logger = console) {
   return notification;
 }
 
-async function notifyHouseholdShoppingChange(prisma, user, item, action, logger = console) {
+async function notifyHouseholdShoppingChange(prisma, user, item, action, logger = console, weekCount = 0) {
   const members = await prisma.user.findMany({
     where: { householdId: user.householdId, id: { not: user.id } },
     select: { id: true, notifyShopping: true },
@@ -1785,7 +1841,9 @@ async function notifyHouseholdShoppingChange(prisma, user, item, action, logger 
               userId: member.id,
               type: added ? 'shopping_added' : 'shopping_removed',
               title: added ? 'Добавили в покупки' : 'Убрали из покупок',
-              body: `${user.displayName} ${added ? 'добавил(а)' : 'убрал(а)'} «${item.name}» ${added ? 'в список покупок' : 'из списка покупок'}.`,
+              body: weekCount
+                ? `${user.displayName} добавил(а) продукты из меню на неделю. Новых позиций: ${weekCount}.`
+                : `${user.displayName} ${added ? 'добавил(а)' : 'убрал(а)'} «${item.name}» ${added ? 'в список покупок' : 'из списка покупок'}.`,
               data: { shoppingItemId: item.id, action },
               dedupeKey: `shopping:${action}:${item.id}`,
             },
@@ -2405,7 +2463,7 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
 
       if (method === 'GET' && url.pathname === '/api/recipes/suggestions') {
         const fridgeItems = await prisma.fridgeItem.findMany({
-          where: { householdId: user.householdId, category: 'products' },
+          where: usableGroceries(user.householdId),
           orderBy: [{ expiresAt: 'asc' }, { createdAt: 'desc' }],
           take: 20,
         });
@@ -2503,7 +2561,7 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
 
       if (method === 'GET' && url.pathname === '/api/recipes') {
         const fridgeItems = await prisma.fridgeItem.findMany({
-          where: { householdId: user.householdId, category: 'products' },
+          where: usableGroceries(user.householdId),
           orderBy: [{ expiresAt: 'asc' }, { createdAt: 'desc' }],
           take: 20,
         });
@@ -2579,13 +2637,13 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
       }
 
       if (method === 'GET' && url.pathname === '/api/meal-plan') {
-        await requireHouseholdPlus(prisma, user.householdId);
-        const from = new Date();
-        from.setUTCHours(0, 0, 0, 0);
-        const to = new Date(from);
-        to.setUTCDate(to.getUTCDate() + 13);
+        const from = url.searchParams.get('from');
+        // Older mobile clients request the next 14 UTC days without a start date.
+        const date = from === null
+          ? mealRange(dayKey(new Date()), 14)
+          : mealRange(mealWeekSchema.parse({ from }).from);
         const entries = await prisma.mealPlanEntry.findMany({
-          where: { householdId: user.householdId, date: { gte: from, lte: to } },
+          where: { householdId: user.householdId, date },
           include: { dish: true },
           orderBy: [{ date: 'asc' }, { mealType: 'asc' }],
         });
@@ -2593,8 +2651,17 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
         return;
       }
 
+      if (method === 'POST' && url.pathname === '/api/meal-plan/missing-to-shopping') {
+        const { from } = mealWeekSchema.parse(await readJson(request));
+        const result = await addWeekToShopping(prisma, user, from);
+        if (result.addedCount) {
+          await notifyHouseholdShoppingChange(prisma, user, result.items[0], 'added', logger, result.addedCount);
+        }
+        json(response, 200, { ...result, items: result.items.map(serializeShoppingItem) });
+        return;
+      }
+
       if (method === 'POST' && url.pathname === '/api/meal-plan') {
-        await requireHouseholdPlus(prisma, user.householdId);
         const input = mealPlanCreateSchema.parse(await readJson(request));
         const dish = await prisma.dish.findFirst({
           where: {
@@ -2607,23 +2674,23 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
           error.status = 404;
           throw error;
         }
-        const plannedDate = toDate(input.date);
-        const entry = await prisma.mealPlanEntry.upsert({
-          where: {
-            householdId_date_mealType: {
-              householdId: user.householdId,
-              date: plannedDate,
-              mealType: input.mealType,
-            },
-          },
-          update: { dishId: dish.id },
-          create: {
-            householdId: user.householdId,
-            dishId: dish.id,
-            date: plannedDate,
-            mealType: input.mealType,
-          },
-          include: { dish: true },
+        const slot = { householdId: user.householdId, date: toDate(input.date), mealType: input.mealType };
+        const where = { householdId_date_mealType: slot };
+        const entry = await prisma.$transaction(async (tx) => {
+          if (input.expectedDishId !== undefined) {
+            const previous = await tx.mealPlanEntry.findUnique({ where });
+            if ((previous?.dishId ?? null) !== input.expectedDishId) {
+              const error = new Error('Меню изменилось. Проверьте выбранный приём пищи.');
+              error.status = 409;
+              throw error;
+            }
+          }
+          return tx.mealPlanEntry.upsert({
+            where,
+            update: { dishId: dish.id },
+            create: { ...slot, dishId: dish.id },
+            include: { dish: true },
+          });
         });
         json(response, 201, serializeMealPlanEntry(entry));
         return;
@@ -2631,13 +2698,19 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
 
       const mealPlanRoute = routeMatch(url.pathname, /^\/api\/meal-plan\/(?<id>[^/]+)$/);
       if (mealPlanRoute && method === 'DELETE') {
-        await requireHouseholdPlus(prisma, user.householdId);
+        const expectedDishId = url.searchParams.get('expectedDishId');
         const deleted = await prisma.mealPlanEntry.deleteMany({
-          where: { id: mealPlanRoute.id, householdId: user.householdId },
+          where: {
+            id: mealPlanRoute.id,
+            householdId: user.householdId,
+            dishId: expectedDishId ?? undefined,
+          },
         });
         if (deleted.count === 0) {
-          const error = new Error('Запись плана не найдена');
-          error.status = 404;
+          const error = new Error(expectedDishId
+            ? 'Меню изменилось. Проверьте выбранный приём пищи.'
+            : 'Запись плана не найдена');
+          error.status = expectedDishId ? 409 : 404;
           throw error;
         }
         response.writeHead(204);
@@ -3310,7 +3383,10 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
           }
 
           const sourceHouseholdId = user.householdId;
-          await mergeHouseholdInto(transaction, sourceHouseholdId, invitation.householdId);
+          await mergeHouseholdInto(
+            transaction, sourceHouseholdId, invitation.householdId,
+            url.searchParams.get('transferMenu') === '1',
+          );
           await transaction.householdInvitation.update({
             where: { id: invitation.id },
             data: { status: 'accepted' },
@@ -3366,14 +3442,38 @@ export function createApiServer(prisma, logger = console, oauth = {}) {
 
       if (method === 'GET' && url.pathname === '/api/notifications') {
         await ensureExpiryNotifications(prisma, user, logger);
-        const notifications = await prisma.notification.findMany({
-          where: { userId: user.id },
-          orderBy: { createdAt: 'desc' },
-          take: 50,
-        });
+        const [notifications, pending] = await Promise.all([
+          prisma.notification.findMany({
+            where: { userId: user.id },
+            orderBy: { createdAt: 'desc' },
+            take: 50,
+          }),
+          prisma.householdInvitation.findMany({
+            where: { inviteeId: user.id, status: 'pending' },
+            select: { id: true },
+          }),
+        ]);
+        // Unanswered invitations must remain reachable beyond the recent history window.
+        const recentKeys = new Set(notifications.map((item) => item.dedupeKey));
+        const missingKeys = pending.map(({ id }) => `group-invite:${id}`)
+          .filter((key) => !recentKeys.has(key));
+        if (missingKeys.length) {
+          const older = await prisma.notification.findMany({
+            where: { userId: user.id, type: 'group_invite', dedupeKey: { in: missingKeys } },
+            orderBy: { createdAt: 'desc' },
+          });
+          notifications.unshift(...older);
+        }
+        const items = notifications.map(serializeNotification);
+        const pendingIds = new Set(pending.map(({ id }) => id));
+        for (const item of items) {
+          if (item.type === 'group_invite' && item.data?.invitationId) {
+            item.data.pending = pendingIds.has(item.data.invitationId);
+          }
+        }
         json(response, 200, {
-          notifications: notifications.map(serializeNotification),
-          unreadCount: notifications.filter((notification) => !notification.readAt).length,
+          notifications: items,
+          unreadCount: items.filter((notification) => !notification.readAt).length,
         });
         return;
       }
